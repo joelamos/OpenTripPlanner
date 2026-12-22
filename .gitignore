@@ -1,5 +1,5 @@
-jars/
-data/
-venv/
-otp/
+/jars/
+/data/
+/venv/
+/otp/
 __pycache__/

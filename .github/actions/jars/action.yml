@@ -1,0 +1,36 @@
+name: Build both versions
+description: Build otp-shaded at the base and at the head commit with the same tools, or take them from the cache
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        java-version: 25
+        distribution: temurin
+    - id: commits
+      shell: bash
+      run: cat commits.env >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: jars
+        key: jars-${{ runner.arch }}-${{ steps.commits.outputs.BASE }}-${{ steps.commits.outputs.HEAD }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        . ./commits.env
+        git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY.git" otp
+        mkdir -p jars
+        for version in base:$BASE patch:$HEAD; do
+          git -C otp checkout -q "${version#*:}"
+          (cd otp && mvn -q -B clean package -DskipTests -P prettierSkip,checkstyleSkip)
+          cp otp/otp-shaded/target/otp-shaded-*-SNAPSHOT.jar "jars/${version%%:*}.jar"
+        done
+        rm -rf otp
+    - shell: bash
+      run: |
+        java -version 2>&1 | head -1
+        for v in base patch; do unzip -p jars/$v.jar otp-project-info.properties | grep -iE "commit" || true; done
+        ls -l jars; nproc; free -g; df -h .
+        python3 -m venv venv && venv/bin/pip -q install osmium matplotlib
+        echo "$PWD/venv/bin" >> "$GITHUB_PATH"
