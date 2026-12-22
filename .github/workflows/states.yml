@@ -5,8 +5,8 @@ on:
     paths: [.github/workflows/states.yml, commits.env]
 permissions: {}
 jobs:
-  # Three graphs of each region: base and patch from the unmodified extract, and split from an extract
-  # in which each shared relation is replaced by one relation per mode, built with the base version.
+  # Four graphs of each region: base, base again and patch from the unmodified extract, and split from
+  # an extract in which each shared relation is replaced by one relation per mode, built with base.
   states:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
@@ -29,12 +29,14 @@ jobs:
           mkdir -p out
           python scripts/split_relations.py "$extract" split.osm.pbf
           python scripts/trails.py "$extract" "out/trails-$name.json"
-          for run in "base base $extract" "patch patch $extract" "split base split.osm.pbf"; do
+          for run in "base base $extract" "again base $extract" "patch patch $extract" "split base split.osm.pbf"; do
             set -- $run
             bash scripts/build_graph.sh "jars/$2.jar" "$3" "graph-$1" 8g "$name-$1"
             java -Xmx8g -cp "jars/$2.jar" scripts/DumpEdges.java "graph-$1/graph.obj" "$1.tsv.gz" | grep ^vertices
             rm -rf "graph-$1"
           done
+          echo "== base -> base again"
+          python scripts/compare_edges.py base.tsv.gz again.tsv.gz "out/trails-$name.json" "out/edges-$name-again.json"
           echo "== base -> patch"
           python scripts/compare_edges.py base.tsv.gz patch.tsv.gz "out/trails-$name.json" "out/edges-$name.json"
           echo "== split -> patch"

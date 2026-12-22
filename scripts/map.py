@@ -1,8 +1,9 @@
 """Draw one trip from trips.py before and after the change, over the roads of the extract.
 
-    map.py extract.osm.pbf trails.json trips.json <trip index> out.png "<title>"
+    map.py extract.osm.pbf trails.json trips.json <trip index> out.png "<title>" ["lon,lat,label" ...]
 """
 import json
+import math
 import sys
 
 import matplotlib
@@ -11,29 +12,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import osmium
 
-source, trails, trips, index, target, title = sys.argv[1:]
+from polyline import decode
+
+source, trails, trips, index, target, title, *labels = sys.argv[1:]
 trip = json.load(open(trips))["trips"][int(index)]
-
-
-def decode(text):
-    points, i, lat, lon = [], 0, 0, 0
-    while i < len(text):
-        for axis in (0, 1):
-            shift = value = 0
-            while True:
-                b = ord(text[i]) - 63
-                i += 1
-                value |= (b & 31) << shift
-                shift += 5
-                if b < 32:
-                    break
-            delta = ~(value >> 1) if value & 1 else value >> 1
-            if axis == 0:
-                lat += delta
-            else:
-                lon += delta
-        points.append((lon / 1e5, lat / 1e5))
-    return points
 
 
 def line(node):
@@ -51,7 +33,7 @@ inside = {
     if west - 0.01 < n.lon < east + 0.01 and south - 0.01 < n.lat < north + 0.01
 }
 WIDTH = {"motorway": 2.6, "trunk": 2.4, "primary": 2.0, "secondary": 1.6, "tertiary": 1.2}
-ratio = 1 / __import__("math").cos(__import__("math").radians((south + north) / 2))
+ratio = 1 / math.cos(math.radians((south + north) / 2))
 height = 7.2
 width = max(4.2, min(8.5, height * (east - west) / ((north - south) * ratio)))
 fig, panels = plt.subplots(1, 2, figsize=(2 * width, height + 1.1), dpi=110)
@@ -73,6 +55,9 @@ for ax, route, colour, name, node in (
     for p, label in ((trip["from"], "A"), (trip["to"], "B")):
         ax.plot(*p, "o", color="black", ms=13, zorder=4)
         ax.text(*p, label, color="white", ha="center", va="center", fontsize=9, fontweight="bold", zorder=5)
+    for text in labels:
+        x, y, name_ = text.split(",", 2)
+        ax.text(float(x), float(y), name_, fontsize=10, color="#444444", ha="center", zorder=6)
     km = sum(leg["distance"] for leg in node["legs"]) / 1000
     ax.set_title(f"{name}: {km:.2f} km, {node['duration'] / 60:.0f} min", fontsize=13)
     ax.set_xlim(west, east)

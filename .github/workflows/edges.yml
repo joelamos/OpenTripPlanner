@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [base, patch, split]
+        run: [base, again, patch, split]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/jars
@@ -76,6 +76,8 @@ jobs:
           path: in
       - run: |
           mkdir out && cp in/*.jsonl out/
+          echo "== base -> base again"
+          python3 scripts/compare_edges.py in/germany-base.tsv.gz in/germany-again.tsv.gz in/trails-germany.json out/edges-germany-again.json
           echo "== base -> patch"
           python3 scripts/compare_edges.py in/germany-base.tsv.gz in/germany-patch.tsv.gz in/trails-germany.json out/edges-germany.json
           echo "== split -> patch"

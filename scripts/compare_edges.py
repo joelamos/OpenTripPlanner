@@ -8,6 +8,10 @@ number is left out, because it is only a counter.
 
 An edge that differs is matched to the member ways of the shared cycling relations in trails.json. It
 belongs to a way if both of its end nodes do. Prints which properties differ, how, and where.
+
+Two builds with the same version and extract are not completely equal either: which edges across an
+open area are kept, and which of several overlapping areas names them, depends on the order of hash
+sets. Compare such a pair to see how much of a difference is only that.
 """
 import collections
 import json
@@ -68,6 +72,24 @@ while x or y:
             (changed if own else elsewhere).append((fields, own, float(x[1]), float(y[1])))
         x, y = next(a, None), next(b, None)
 
+
+def describe_unmatched():
+    """What differs between the edges that are only in one of the graphs and connect the same nodes."""
+    sides = {k: collections.defaultdict(list) for k in only}
+    for k, side in sides.items():
+        for key, safety in only[k]:
+            fields = key.decode().rstrip("\t").split("\t") + [safety.decode()]
+            side[tuple(fields[:3])].append(fields)
+    result = collections.Counter()
+    for ends in sides["before"].keys() | sides["after"].keys():
+        u, v = (sorted(sides[k].get(ends, [])) for k in ("before", "after"))
+        for i, j in zip(u, v):
+            result[f"{ends[0]}: other " + ", ".join(c for c, m, n in zip(COLUMNS, i, j) if m != n)] += 1
+        if len(u) != len(v):
+            result[f"{ends[0]}: only {'before' if len(u) > len(v) else 'after'}"] += abs(len(u) - len(v))
+    return dict(result.most_common())
+
+
 changed_ways = set().union(*(own for _, own, _, _ in changed)) if changed else set()
 metres = collections.Counter()
 for fields, own, _, _ in changed:
@@ -88,6 +110,7 @@ def why(w):
 report = {
     "edges": total,
     "edges in only one of the graphs": {k: len(v) for k, v in only.items()},
+    "what differs in those": describe_unmatched(),
     "edges with another bicycle safety, on a member way of a shared relation": len(changed),
     "edges with another bicycle safety, elsewhere": len(elsewhere),
     "bicycle safety after / before": dict(collections.Counter(f"{v / u:.3f}" for _, _, u, v in changed).most_common()),
