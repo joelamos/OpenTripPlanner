@@ -1,4 +1,4 @@
-name: Every edge of the graph
+name: Every edge of the graph, Germany
 on:
   push:
     branches: [multi-value-routes-evidence]
@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     strategy:
+      fail-fast: false
       matrix:
         region: [europe/germany, europe/netherlands, europe/austria]
     steps:
@@ -19,45 +20,6 @@ jobs:
       - uses: ./.github/actions/extract
         with:
           region: ${{ matrix.region }}
-  # Three graphs of each region: base and patch from the unmodified extract, and split from an extract
-  # in which each shared relation is replaced by one relation per mode, built with the base version.
-  states:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: utah, region: north-america/us/utah }
-          - { name: new-hampshire, region: north-america/us/new-hampshire }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/jars
-      - uses: ./.github/actions/extract
-        with:
-          region: ${{ matrix.region }}
-      - env:
-          name: ${{ matrix.name }}
-        run: |
-          extract=$(ls data/*.pbf)
-          mkdir -p out
-          python scripts/split_relations.py "$extract" split.osm.pbf
-          python scripts/trails.py "$extract" "out/trails-$name.json"
-          for run in "base base $extract" "patch patch $extract" "split base split.osm.pbf"; do
-            set -- $run
-            bash scripts/build_graph.sh "jars/$2.jar" "$3" "graph-$1" 8g "$name-$1"
-            java -Xmx8g -cp "jars/$2.jar" scripts/DumpEdges.java "graph-$1/graph.obj" "$1.tsv.gz" | grep ^vertices
-            cat "graph-$1/cost.jsonl" >> "out/cost-$name.jsonl"
-          done
-          echo "== base -> patch"
-          python scripts/compare_edges.py base.tsv.gz patch.tsv.gz "out/trails-$name.json" "out/edges-$name.json"
-          echo "== split -> patch"
-          python scripts/compare_edges.py split.tsv.gz patch.tsv.gz "out/trails-$name.json" "out/edges-$name-split.json"
-      - if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: edges-${{ matrix.name }}
-          path: out
   germany:
     needs: prepare
     runs-on: ubuntu-24.04-arm
