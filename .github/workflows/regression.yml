@@ -5,6 +5,7 @@ on:
     paths: [.github/workflows/regression.yml, commits.env]
 permissions: {}
 jobs:
+  # The test classes are compiled with the change, then run against both versions.
   without-the-fix:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
