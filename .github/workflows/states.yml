@@ -1,21 +1,22 @@
-name: Every edge of the graph, example states
+name: Every edge of the graph, example states and Austria
 on:
   push:
     branches: [multi-value-routes-evidence]
     paths: [.github/workflows/states.yml, scripts/compare_edges.py, commits.env]
 permissions: {}
 jobs:
-  # Four graphs of each state: base, base again and patch from the unmodified extract, and split from
+  # Four graphs of each region: base, base again and patch from the unmodified extract, and split from
   # an extract in which each shared relation is replaced by one relation per mode, built with base.
   states:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: utah, region: north-america/us/utah }
-          - { name: new-hampshire, region: north-america/us/new-hampshire }
+          - { name: utah, region: north-america/us/utah, heap: 8g }
+          - { name: new-hampshire, region: north-america/us/new-hampshire, heap: 8g }
+          - { name: austria, region: europe/austria, heap: 12g }
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/jars
@@ -24,6 +25,7 @@ jobs:
           region: ${{ matrix.region }}
       - env:
           name: ${{ matrix.name }}
+          heap: ${{ matrix.heap }}
         run: |
           extract=$(ls data/*.pbf)
           mkdir -p out
@@ -31,8 +33,8 @@ jobs:
           python scripts/trails.py "$extract" "out/trails-$name.json"
           for run in "base base $extract" "again base $extract" "patch patch $extract" "split base split.osm.pbf"; do
             set -- $run
-            bash scripts/build_graph.sh "jars/$2.jar" "$3" "graph-$1" 8g "$name-$1"
-            java -Xmx8g -cp "jars/$2.jar" scripts/DumpEdges.java "graph-$1/graph.obj" "$1.tsv.gz" | grep ^vertices
+            bash scripts/build_graph.sh "jars/$2.jar" "$3" "graph-$1" "$heap" "$name-$1"
+            java "-Xmx$heap" -cp "jars/$2.jar" scripts/DumpEdges.java "graph-$1/graph.obj" "$1.tsv.gz" | grep ^vertices
             rm -rf "graph-$1"
           done
           echo "== base -> base again"
