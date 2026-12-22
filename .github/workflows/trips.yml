@@ -38,8 +38,9 @@ jobs:
           serve python scripts/trips.py "out/trails-$name.json" "out/trips-$name.json" $servers
           AREA=$CONTROL serve python scripts/trips.py "out/trails-$name.json" "out/trips-$name-control.json" $servers
       - if: always()
-        run: tail -20 graph-*/serve.log
-      - uses: actions/upload-artifact@v7
+        run: tail -n 20 graph-*/serve.log
+      - if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: trips-${{ matrix.name }}
           path: out
