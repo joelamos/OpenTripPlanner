@@ -10,11 +10,13 @@ An edge that differs is matched to the member ways of the shared cycling relatio
 belongs to a way if both of its end nodes do. Prints which properties differ, how, and where.
 
 Two builds with the same version and extract are not completely equal either: which edges across an
-open area are kept, and which of several overlapping areas names them, depends on the order of hash
-sets. Compare such a pair to see how much of a difference is only that.
+open area are kept, and which of several overlapping areas gives them their name, permissions and
+safety, depends on the order of hash sets. Edges across areas are therefore also counted on their own.
+Compare a pair of equal builds to see how much of a difference is only that.
 """
 import collections
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -36,13 +38,16 @@ def edges(path, graph):
     """The edges as (everything but the bicycle safety, bicycle safety), sorted."""
     command = (
         f"gzip -dc {shlex.quote(path)} | sed -E 's/\t(osm:node:[0-9]+):[0-9]+/\t\\1/g' | "
-        "LC_ALL=C sort -S 2G -T . --compress-program=gzip"
+        f"LC_ALL=C sort -S {os.environ.get('SORT_MEMORY', '2G')} -T . --compress-program=gzip"
     )
     with subprocess.Popen(["bash", "-o", "pipefail", "-c", command], stdout=subprocess.PIPE) as p:
         for line in p.stdout:
             key, _, safety = line.rstrip(b"\n").rpartition(b"\t")
             if safety and key.startswith(b"StreetEdge\t"):
                 lowest[graph] = min(lowest[graph], float(safety))
+            elif key.startswith(b"AreaEdge\t"):
+                _, start, end, _, geometry, _ = key.split(b"\t", 5)
+                areas[graph].setdefault((start, end, geometry), []).append(safety)
             yield key + b"\t", safety
     if p.returncode:
         sys.exit("sorting failed")
@@ -56,6 +61,7 @@ def of(key):
 total = 0
 # The search assumes that the rest of a trip is as safe as the safest edge of the whole graph.
 lowest = {"before": 9e9, "after": 9e9}
+areas = {"before": {}, "after": {}}
 only = {"before": [], "after": []}
 changed, elsewhere = [], []
 seen = set()
@@ -73,7 +79,8 @@ while x or y:
         fields, own = of(x[0])
         seen |= own
         if x[1] != y[1]:
-            (changed if own else elsewhere).append((fields, own, float(x[1]), float(y[1])))
+            if own or fields[0] != "AreaEdge":
+                (changed if own else elsewhere).append((fields, own, float(x[1]), float(y[1])))
         x, y = next(a, None), next(b, None)
 
 
@@ -116,7 +123,11 @@ report = {
     "edges in only one of the graphs": {k: len(v) for k, v in only.items()},
     "what differs in those": describe_unmatched(),
     "edges with another bicycle safety, on a member way of a shared relation": len(changed),
-    "edges with another bicycle safety, elsewhere": len(elsewhere),
+    "edges with another bicycle safety, elsewhere, not across an area": len(elsewhere),
+    "edges across an area": len(areas["before"].keys() & areas["after"].keys()),
+    "edges across an area with another bicycle safety, whatever else differs": sum(
+        sorted(v) != sorted(areas["after"].get(k, v)) for k, v in areas["before"].items()
+    ),
     "bicycle safety after / before": dict(collections.Counter(f"{v / u:.3f}" for _, _, u, v in changed).most_common()),
     "lowest bicycle safety of a street edge": lowest,
     "member ways in the graph": len(seen),

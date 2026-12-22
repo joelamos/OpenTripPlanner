@@ -2,7 +2,7 @@ name: Every edge of the graph, example states
 on:
   push:
     branches: [multi-value-routes-evidence]
-    paths: [.github/workflows/states.yml, commits.env]
+    paths: [.github/workflows/states.yml, scripts/compare_edges.py, commits.env]
 permissions: {}
 jobs:
   # Four graphs of each state: base, base again and patch from the unmodified extract, and split from
