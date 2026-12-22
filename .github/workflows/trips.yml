@@ -1,0 +1,45 @@
+name: Bike trips on running servers
+on:
+  push:
+    branches: [multi-value-routes-evidence]
+    paths: [.github/workflows/trips.yml, commits.env]
+permissions: {}
+jobs:
+  trips:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # control: a box without shared cycling relations
+        include:
+          - { name: utah, region: north-america/us/utah, control: '-112.40,40.48,-112.24,40.60' }
+          - { name: new-hampshire, region: north-america/us/new-hampshire, control: '-71.55,42.70,-71.35,43.05' }
+    env:
+      name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/jars
+      - uses: ./.github/actions/extract
+        with:
+          region: ${{ matrix.region }}
+      - run: |
+          mkdir -p out
+          python scripts/trails.py data/*.pbf "out/trails-$name.json"
+          for v in base patch; do bash scripts/build_graph.sh jars/$v.jar data/*.pbf graph-$v 6g "$name-$v" | grep -h wall_s; done
+      - name: Trips
+        env:
+          CONTROL: ${{ matrix.control }}
+          TRIPS: 500
+          REPEAT: 5
+        run: |
+          serve() { bash scripts/serve.sh 5g base=jars/base.jar:graph-base:8081 patch=jars/patch.jar:graph-patch:8082 -- "$@"; }
+          servers="base=http://127.0.0.1:8081 patch=http://127.0.0.1:8082"
+          serve python scripts/trips.py "out/trails-$name.json" "out/trips-$name.json" $servers
+          AREA=$CONTROL serve python scripts/trips.py "out/trails-$name.json" "out/trips-$name-control.json" $servers
+      - if: always()
+        run: tail -20 graph-*/serve.log
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trips-${{ matrix.name }}
+          path: out
