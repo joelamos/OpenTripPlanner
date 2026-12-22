@@ -7,7 +7,9 @@ permissions: {}
 jobs:
   germany:
     uses: ./.github/workflows/compare-country.yml
+    permissions: { actions: read }
     with: { region: europe/germany, name: germany, mapper: germany, heap: 31g, swap: 48G }
   netherlands:
     uses: ./.github/workflows/compare-country.yml
+    permissions: { actions: read }
     with: { region: europe/netherlands, name: netherlands, mapper: default, heap: 24g, swap: 24G }

@@ -1,0 +1,37 @@
+name: Compare the graphs of a country again
+# Uses the edges stored by compare-country.yml, for as long as GitHub keeps them (7 days).
+on:
+  workflow_call:
+    inputs:
+      name: { type: string, required: true }
+      run: { type: string, required: true }
+  push:
+    branches: [multi-value-routes-evidence]
+    paths: [.github/workflows/compare-graphs.yml]
+permissions: {}
+jobs:
+  compare:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    permissions: { actions: read }
+    env:
+      NAME: ${{ inputs.name || 'germany' }}
+      RUN: ${{ inputs.run || '51037079425' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          for v in base patch split; do gh run download "$RUN" --repo "$GITHUB_REPOSITORY" -n "graph-$NAME-$v" -D in; done
+          mkdir out && cp in/*.jsonl in/trails-*.json out/
+          compare() {
+            echo "== $1 -> $2"
+            python3 scripts/compare_edges.py "in/$1.tsv.gz" "in/$2.tsv.gz" "in/trails-$NAME.json" "out/edges-$3.json"
+          }
+          compare base patch "$NAME"
+          compare split patch "$NAME-split"
+          # both built with base: outside the shared relations they only differ by chance
+          compare base split "$NAME-base-split"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: edges-${{ inputs.name || 'germany' }}
+          path: out

@@ -65,22 +65,6 @@ jobs:
     steps: *build
   compare:
     needs: others
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: graph-${{ inputs.name }}-*
-          merge-multiple: true
-          path: in
-      - run: |
-          mkdir out && cp in/*.jsonl in/trails-*.json out/
-          echo "== base -> patch"
-          python3 scripts/compare_edges.py in/base.tsv.gz in/patch.tsv.gz "in/trails-$NAME.json" "out/edges-$NAME.json"
-          echo "== split -> patch"
-          python3 scripts/compare_edges.py in/split.tsv.gz in/patch.tsv.gz "in/trails-$NAME.json" "out/edges-$NAME-split.json"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: edges-${{ inputs.name }}
-          path: out
+    uses: ./.github/workflows/compare-graphs.yml
+    with: { name: "${{ inputs.name }}", run: "${{ github.run_id }}" }
+    permissions: { actions: read }
