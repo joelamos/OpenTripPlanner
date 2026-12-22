@@ -33,7 +33,7 @@ jobs:
             set -- $run
             bash scripts/build_graph.sh "jars/$2.jar" "$3" "graph-$1" 8g "$name-$1"
             java -Xmx8g -cp "jars/$2.jar" scripts/DumpEdges.java "graph-$1/graph.obj" "$1.tsv.gz" | grep ^vertices
-            cat "graph-$1/cost.jsonl" >> "out/cost-$name.jsonl"
+            rm -rf "graph-$1"
           done
           echo "== base -> patch"
           python scripts/compare_edges.py base.tsv.gz patch.tsv.gz "out/trails-$name.json" "out/edges-$name.json"

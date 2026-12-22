@@ -2,77 +2,108 @@
 
     compare_edges.py before.tsv.gz after.tsv.gz trails.json [out.json]
 
-Edges that differ are matched to the member ways of the shared cycling relations in trails.json: an
-edge belongs to a way if both of its end nodes do. Prints which properties differ, how, and where.
+The comparison does not depend on the order of the edges. If a turn restriction applies to a junction,
+OpenTripPlanner splits its vertex and labels the parts osm:node:<id>:<running number>. The running
+number is left out, because it is only a counter.
+
+An edge that differs is matched to the member ways of the shared cycling relations in trails.json. It
+belongs to a way if both of its end nodes do. Prints which properties differ, how, and where.
 """
 import collections
-import gzip
-import itertools
 import json
+import shlex
+import subprocess
 import sys
 
 COLUMNS = ["class", "from", "to", "name", "geometry", "metres", "street properties", "walk safety", "bicycle safety"]
 before, after, trails = sys.argv[1:4]
 trails = json.load(open(trails))
-members = collections.defaultdict(set)
-for rid, r in trails.items():
-    for wid, w in r["ways"].items():
-        for n in w["nodes"]:
-            members[f"osm:node:{n[0]}"].add(wid)
-relations_of = collections.defaultdict(set)
+ways = {wid: w for r in trails.values() for wid, w in r["ways"].items()}
+members, relations_of = collections.defaultdict(set), collections.defaultdict(set)
+for wid, w in ways.items():
+    for n in w["nodes"]:
+        members[f"osm:node:{n[0]}"].add(wid)
 for rid, r in trails.items():
     for wid in r["ways"]:
         relations_of[wid].add(rid)
 
-total = different = 0
-columns, factors, elsewhere = collections.Counter(), collections.Counter(), []
-changed_ways, seen_ways, metres = set(), set(), collections.Counter()
-values = collections.Counter()
-with gzip.open(before, "rt") as a, gzip.open(after, "rt") as b:
-    for x, y in itertools.zip_longest(a, b):
-        total += 1
-        p, q = (x or y).rstrip("\n").split("\t"), (y or x).rstrip("\n").split("\t")
-        ways = members.get(p[1], set()) & members.get(p[2], set())
-        if ways:
-            seen_ways |= ways
-        if x == y:
-            continue
-        different += 1
-        for name, u, v in zip(COLUMNS, p, q):
-            if u != v or x is None or y is None:
-                columns[name] += 1
-        if p[:-1] != q[:-1] or not ways:
-            elsewhere.append([p, q])
-            continue
-        values[f"{p[-1]} -> {q[-1]}"] += 1
-        factors[f"{float(q[-1]) / float(p[-1]):.3f}"] += 1
-        changed_ways |= ways
-        for w in ways:
-            for r in relations_of[w]:
-                metres[r] += float(p[5])
+
+def edges(path):
+    """The edges as (everything but the bicycle safety, bicycle safety), sorted."""
+    command = (
+        f"gzip -dc {shlex.quote(path)} | sed -E 's/\t(osm:node:[0-9]+):[0-9]+/\t\\1/g' | "
+        "LC_ALL=C sort -S 2G -T . --compress-program=gzip"
+    )
+    with subprocess.Popen(["bash", "-o", "pipefail", "-c", command], stdout=subprocess.PIPE) as p:
+        for line in p.stdout:
+            key, _, safety = line.rstrip(b"\n").rpartition(b"\t")
+            yield key + b"\t", safety
+    if p.returncode:
+        sys.exit("sorting failed")
+
+
+def of(key):
+    fields = key.decode().split("\t")
+    return fields, members.get(fields[1], set()) & members.get(fields[2], set())
+
+
+total = 0
+only = {"before": [], "after": []}
+changed, elsewhere = [], []
+seen = set()
+a, b = edges(before), edges(after)
+x, y = next(a, None), next(b, None)
+while x or y:
+    total += 1
+    if y is None or (x and x[0] < y[0]):
+        only["before"].append(x)
+        x = next(a, None)
+    elif x is None or y[0] < x[0]:
+        only["after"].append(y)
+        y = next(b, None)
+    else:
+        fields, own = of(x[0])
+        seen |= own
+        if x[1] != y[1]:
+            (changed if own else elsewhere).append((fields, own, float(x[1]), float(y[1])))
+        x, y = next(a, None), next(b, None)
+
+changed_ways = set().union(*(own for _, own, _, _ in changed)) if changed else set()
+metres = collections.Counter()
+for fields, own, _, _ in changed:
+    for r in set().union(*(relations_of[w] for w in own)):
+        metres[r] += float(fields[5])
+
+
+def why(w):
+    if any(w["tags"].get(k) == "yes" for k in ("lcn", "rcn", "ncn")):
+        return "the way itself is tagged as part of a cycling network"
+    if w["single"]:
+        return "the way is also in an ordinary route=bicycle relation"
+    if any(w["tags"].get(k) == "yes" for k in ("bicycle_road", "cyclestreet")):
+        return "bicycle road, which has the same bonus"
+    return "unexplained"
+
+
 report = {
     "edges": total,
-    "different": different,
-    "columns that differ": dict(columns),
-    "bicycle safety after / before": dict(factors),
-    "member ways with edges": len(seen_ways),
-    "member ways changed": len(changed_ways),
-    "differences outside the shared relations or in another property": len(elsewhere),
+    "edges in only one of the graphs": {k: len(v) for k, v in only.items()},
+    "edges with another bicycle safety, on a member way of a shared relation": len(changed),
+    "edges with another bicycle safety, elsewhere": len(elsewhere),
+    "bicycle safety after / before": dict(collections.Counter(f"{v / u:.3f}" for _, _, u, v in changed).most_common()),
+    "member ways in the graph": len(seen),
+    "member ways that changed": len(changed_ways),
+    "member ways that did not change": dict(collections.Counter(why(ways[w]) for w in seen - changed_ways)),
 }
 for k, v in report.items():
     print(f"{k}: {v}")
-for e in elsewhere[:5]:
-    print("  ", e)
+for example in (only["before"][:3], only["after"][:3], elsewhere[:3]):
+    for e in example:
+        print("  ", e)
 if len(sys.argv) > 4:
-    unchanged = collections.Counter(
-        " ".join(f"{k}={w['tags'][k]}" for k in ("lcn", "rcn", "ncn", "bicycle_road") if k in w["tags"]) or "no cycling network on the way"
-        for wid, w in {i: w for r in trails.values() for i, w in r["ways"].items()}.items() if wid in seen_ways - changed_ways
-    )
-    print(f"unchanged member ways by their own tags: {dict(unchanged)}")
-    report["values"] = dict(values.most_common())
-    report["unchanged member ways by their own tags"] = dict(unchanged)
-    report["unchanged member ways"] = sorted(seen_ways - changed_ways)
-    report["kilometres of edges changed per relation (both directions)"] = {
+    report["unexplained"] = sorted(w for w in seen - changed_ways if why(ways[w]) == "unexplained")
+    report["bicycle safety values"] = dict(collections.Counter(f"{u} -> {v}" for _, _, u, v in changed).most_common())
+    report["kilometres of edges changed per relation, both directions"] = {
         f"{r} {trails[r]['name']} ({trails[r]['route']}, {trails[r]['network'] or 'no network'})": round(m / 1000, 1)
         for r, m in metres.most_common()
     }
