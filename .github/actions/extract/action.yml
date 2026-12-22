@@ -1,0 +1,24 @@
+name: Extract
+description: Get a dated Geofabrik extract, checked against its MD5, from the cache or once from the server
+inputs:
+  region:
+    description: Path on download.geofabrik.de, for example europe/germany
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: data
+        key: osm-${{ inputs.region }}-261221
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        REGION: ${{ inputs.region }}
+      run: |
+        mkdir -p data && cd data
+        curl -fsSL --retry 3 -O "https://download.geofabrik.de/$REGION-261221.osm.pbf" -O "https://download.geofabrik.de/$REGION-261221.osm.pbf.md5"
+        md5sum -c ./*.md5
+    - shell: bash
+      run: ls -l data
