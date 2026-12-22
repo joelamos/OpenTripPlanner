@@ -1,4 +1,5 @@
 import java.io.File;
+import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -10,8 +11,9 @@ import org.opentripplanner.osm.model.OsmRelation;
 import org.opentripplanner.osm.model.OsmWay;
 
 /**
- * Time the check that decides whether a relation is a cycling route, on every relation of an
- * extract. This is the only work the change adds for relations that are not shared cycling routes.
+ * Measure the check that decides whether a relation is a cycling route, on every relation of an
+ * extract: its time and the memory it allocates. This is the only work the change adds for relations
+ * that are not shared cycling routes.
  *
  *   java -cp otp-shaded.jar RouteParsing.java extract.osm.pbf
  */
@@ -51,14 +53,21 @@ class RouteParsing {
       }
     }
     Arrays.sort(micros);
+    var threads = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+    long before = threads.getCurrentThreadAllocatedBytes();
+    for (int i = 0; i < 100; i++) {
+      relations.forEach(OsmRelation::isBicycleRoute);
+    }
+    double megabytes = (threads.getCurrentThreadAllocatedBytes() - before) / 1e6 / 100;
     System.out.printf(
-      "%d relations, %d with type=route, %d cycling routes: median %.1f us per pass over all of them (min %.1f, max %.1f)%n",
+      "%d relations, %d with type=route, %d cycling routes: median %.1f us per pass over all of them (min %.1f, max %.1f), %.2f MB allocated%n",
       relations.size(),
       relations.stream().filter(OsmRelation::isRoute).count(),
       found,
       micros[micros.length / 2],
       micros[0],
-      micros[micros.length - 1]
+      micros[micros.length - 1],
+      megabytes
     );
   }
 }

@@ -1,0 +1,37 @@
+name: Memory of the graph build
+on:
+  push:
+    branches: [multi-value-routes-evidence]
+    paths: [.github/workflows/memory.yml, commits.env]
+permissions: {}
+jobs:
+  # The smallest heap that is enough, which depends less on when the garbage is collected than the
+  # memory use of a build with plenty of it.
+  memory:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [netherlands, austria]
+    env:
+      NAME: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/jars
+      - uses: ./.github/actions/extract
+        with:
+          region: europe/${{ matrix.name }}
+      - name: Only the check of every relation
+        run: |
+          mkdir -p out
+          for v in base patch patch base; do
+            java -Xmx12g -cp jars/$v.jar scripts/RouteParsing.java data/*.pbf | tail -1 | sed "s/^/$v: /" | tee -a "out/parsing-$NAME-3.txt"
+          done
+      - run: |
+          for v in base patch; do bash scripts/smallest_heap.sh jars/$v.jar data/*.pbf $v 2048 10240 | tee -a "out/heap-$NAME.txt"; done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: memory-${{ matrix.name }}
+          path: out
