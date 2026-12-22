@@ -1,0 +1,4 @@
+base: 93034 route relations, 17551 for bicycles: median 20.59 ms (18.73 to 26.79), 1.04 MB allocated
+patch: 93034 route relations, 17551 for bicycles: median 23.35 ms (20.87 to 24.72), 1.47 MB allocated
+patch: 93034 route relations, 17551 for bicycles: median 23.94 ms (21.84 to 24.70), 1.04 MB allocated
+base: 93034 route relations, 17551 for bicycles: median 20.00 ms (18.91 to 26.59), 1.04 MB allocated

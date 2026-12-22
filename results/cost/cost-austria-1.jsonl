@@ -1,12 +1,12 @@
-{"label": "base", "exit": 0, "wall_s": 214.22, "cpu_s": 356.4, "peak_rss_mib": 12547, "heap_after_gc_max_mib": 5581, "swapped_mib": 0}
+{"label": "base", "exit": 0, "wall_s": 230.29, "cpu_s": 377.8, "peak_rss_mib": 12583, "heap_after_gc_max_mib": 5581, "swapped_mib": 0}
+{"label": "base", "graph_bytes": 666349977}
+{"label": "patch", "exit": 0, "wall_s": 233.46, "cpu_s": 387.9, "peak_rss_mib": 12572, "heap_after_gc_max_mib": 5785, "swapped_mib": 0}
+{"label": "patch", "graph_bytes": 666349967}
+{"label": "patch", "exit": 0, "wall_s": 225.66, "cpu_s": 383.2, "peak_rss_mib": 12538, "heap_after_gc_max_mib": 5581, "swapped_mib": 0}
+{"label": "patch", "graph_bytes": 666349931}
+{"label": "base", "exit": 0, "wall_s": 232.34, "cpu_s": 383.7, "peak_rss_mib": 12608, "heap_after_gc_max_mib": 5725, "swapped_mib": 0}
+{"label": "base", "graph_bytes": 666350023}
+{"label": "base", "exit": 0, "wall_s": 225.71, "cpu_s": 371.6, "peak_rss_mib": 12591, "heap_after_gc_max_mib": 5737, "swapped_mib": 0}
 {"label": "base", "graph_bytes": 666350049}
-{"label": "patch", "exit": 0, "wall_s": 215.12, "cpu_s": 360.1, "peak_rss_mib": 12611, "heap_after_gc_max_mib": 5689, "swapped_mib": 0}
-{"label": "patch", "graph_bytes": 666350023}
-{"label": "patch", "exit": 0, "wall_s": 216.18, "cpu_s": 363.1, "peak_rss_mib": 12627, "heap_after_gc_max_mib": 5641, "swapped_mib": 0}
-{"label": "patch", "graph_bytes": 666350004}
-{"label": "base", "exit": 0, "wall_s": 219.23, "cpu_s": 371.7, "peak_rss_mib": 12578, "heap_after_gc_max_mib": 5561, "swapped_mib": 0}
-{"label": "base", "graph_bytes": 666350049}
-{"label": "base", "exit": 0, "wall_s": 211.24, "cpu_s": 354.0, "peak_rss_mib": 12625, "heap_after_gc_max_mib": 5789, "swapped_mib": 0}
-{"label": "base", "graph_bytes": 666349929}
-{"label": "patch", "exit": 0, "wall_s": 210.51, "cpu_s": 355.4, "peak_rss_mib": 12613, "heap_after_gc_max_mib": 5773, "swapped_mib": 0}
-{"label": "patch", "graph_bytes": 666349979}
+{"label": "patch", "exit": 0, "wall_s": 229.71, "cpu_s": 382.1, "peak_rss_mib": 12593, "heap_after_gc_max_mib": 5597, "swapped_mib": 0}
+{"label": "patch", "graph_bytes": 666349931}

@@ -1,6 +1,6 @@
-Test suite of the patch version, run 51028867885: tests.yml
+Test suite of the patch version, run 51066442144: tests.yml
 module: test classes, tests, failures, errors, skipped
-application: 1079, 7168, 0, 0, 17
+application: 1079, 7174, 0, 0, 17
 astar: 6, 27, 0, 0, 0
 core/framework: 3, 6, 0, 0, 0
 core/model: 16, 312, 0, 0, 0
@@ -13,6 +13,6 @@ transit/transfer: 23, 258, 0, 0, 0
 test/integration: 1, 12, 0, 0, 0
 Prettier check and Checkstyle: passed for all modules
 
-New tests with the unmodified main code, run 51029092882: regression.yml
-base: 29 tests, 18 failed
-patch: 29 tests, 0 failed
+New tests with the unmodified main code, run 51066442130: regression.yml
+base: 35 tests, 23 failed
+patch: 35 tests, 0 failed

@@ -1,0 +1,76 @@
+{
+ "edges": {
+  "before": 9477751,
+  "after": 9477750
+ },
+ "edges without an equal one in the other graph": {
+  "before": 9473,
+  "after": 9472
+ },
+ "what differs in those": {
+  "StreetVehicleParkingLink: only after": 3982,
+  "StreetVehicleParkingLink: only before": 3982,
+  "StreetEdge: only before": 2502,
+  "StreetEdge: only after": 2501,
+  "AreaEdge: other name, street properties, walk safety, bicycle safety": 902,
+  "AreaEdge: other street properties": 894,
+  "AreaEdge: other name, street properties": 642,
+  "AreaEdge: other name, street properties, bicycle safety": 160,
+  "StreetVehicleParkingLink: other geometry": 142,
+  "AreaEdge: other name, street properties, walk safety": 96,
+  "AreaEdge: other street properties, bicycle safety": 86,
+  "VehicleParkingEdge: only after": 28,
+  "VehicleParkingEdge: only before": 28,
+  "AreaEdge: other name": 10,
+  "StreetEdge: other name, geometry, metres, street properties, walk safety, bicycle safety": 9,
+  "StreetEdge: other geometry, metres, street properties": 8,
+  "StreetEdge: other name, geometry, metres, street properties, walk safety": 6,
+  "StreetEdge: other name": 4,
+  "StreetEdge: other name, geometry, metres, street properties, bicycle safety": 1,
+  "StreetEdge: other name, metres, street properties, walk safety": 1
+ },
+ "equal edges with another bicycle safety, between nodes of a member way": 629,
+ "equal edges with another bicycle safety, elsewhere, not across an area": 0,
+ "places with an edge across an area in both graphs": 258960,
+ "places with an edge across an area in only one graph": 0,
+ "places with an edge across an area and another bicycle safety, whatever else differs": 1160,
+ "bicycle safety after / before": {
+  "0.700": 613,
+  "0.875": 16
+ },
+ "member ways in the graph": 214,
+ "member ways that changed": 143,
+ "member ways that did not change": {
+  "the way is also in an ordinary route=bicycle relation": 71
+ },
+ "no reason found for": [],
+ "bicycle safety values": {
+  "0.98 -> 0.686": 244,
+  "1.0 -> 0.7": 136,
+  "1.1 -> 0.77": 71,
+  "1.3 -> 0.91": 52,
+  "0.9 -> 0.63": 28,
+  "0.6 -> 0.42": 26,
+  "1.43 -> 1.001": 14,
+  "0.75 -> 0.525": 12,
+  "1.18 -> 0.826": 8,
+  "0.88 -> 0.77": 8,
+  "1.04 -> 0.91": 6,
+  "1.95 -> 1.365": 6,
+  "1.69 -> 1.183": 4,
+  "0.975 -> 0.6825": 4,
+  "1.5 -> 1.05": 2,
+  "0.885 -> 0.6195": 2,
+  "1.274 -> 0.8918": 2,
+  "0.708 -> 0.6195": 2,
+  "2.06 -> 1.442": 2
+ },
+ "kilometres of edges changed per relation, both directions": {
+  "1793856 Maria Plain - Rundweg (hiking;bicycle;running, lwn)": 17.0,
+  "12638585 Fischach-Runde (bicycle;hiking;running, lcn)": 16.9,
+  "12638401 Kleine Plain-Runde (bicycle;hiking;running, lcn)": 7.0,
+  "21303550 Walserweg (hiking;bicycle, no network)": 5.3,
+  "12638434 Kleine Fischach-Runde (bicycle;hiking;running, lcn)": 4.8,
+  "15423271 Thermen Rund- Wander- & Radweg (hiking;bicycle, lcn)": 0.3
+ }
+}

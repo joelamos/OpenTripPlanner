@@ -7,8 +7,9 @@ branch `multi-value-routes`. It is not part of the change and is never meant to 
 is based on, **patch** is the change itself. Everything ran on GitHub's `ubuntu-24.04-arm` runners
 (4 cores, 16 GB of memory). The map data are the Geofabrik extracts of 2026-12-21.
 
-A **shared relation** below is a `type=route` relation with `bicycle` in a list, like
-`route=bicycle;foot`.
+A **shared relation** below is a cycling route relation with a list in `route` or `network`, like
+`route=bicycle;foot`. One relation in Germany has a list only in `network`: `route=bicycle` with
+`network=lcn;lwn`.
 
 ## Does a shared relation now count like separate ones?
 
@@ -26,7 +27,19 @@ treated differently later. The result has no randomness: two equal runs give the
   mode. If the change is right, both are identical.
 - **base → base again**: must be identical, too.
 
-@@WAYSTABLE@@
+| | Germany | Netherlands | Austria | Utah | New Hampshire |
+| --- | --- | --- | --- | --- | --- |
+| Ways and areas | pending | 3,167,491 | 2,766,523 | 753,241 | 431,092 |
+| Shared relations | 12 | 0 | 6 | 47 | 5 |
+| Their ways that are kept | pending | 0 | 214 | 1,331 | 46 |
+| base → patch: ways of shared relations with another bicycle safety | pending | 0 | 143 | 1,129 | 46 |
+| base → patch: ways of shared relations with only another network tag | pending | 0 | 71 | 30 | 0 |
+| base → patch: any difference in other ways and areas | pending | 0 | 0 | 0 | 0 |
+| split → patch: any difference | pending | 0 | 0 | 0 | 0 |
+| base → base again: any difference | pending | 0 | 0 | 0 | 0 |
+
+The numbers of ways are the same for all five tag mappers. The other ways of shared relations already had
+the bonus, because they are part of an ordinary cycling route too or have a tag like `lcn=yes` themselves.
 
 The bonus for a cycling network is a factor of 0.7, or 0.85 with the Norwegian mapper. Where the way has
 `bicycle=designated`, the change is 0.875, because the bonus for that tag (0.8) is replaced by 0.7. The
@@ -46,9 +59,30 @@ across an open area it keeps, and which of several overlapping areas gives them 
 safety, depends on the order of hash sets. Edges that are split at a link differ as well. So some edges
 have no equal one in the other graph, and the second build with **base** shows how many are normal.
 
-@@EDGESTABLE@@
+| | Germany | Netherlands | Austria | Utah | New Hampshire |
+| --- | --- | --- | --- | --- | --- |
+| Edges | 62,963,925 | 11,413,935 | 9,477,751 | 3,460,962 | 1,489,683 |
+| base → patch: edges of shared relations with another bicycle safety | 1,448 | 0 | 629 | 6,280 | 138 |
+| base → patch: other edges with another bicycle safety, except across areas | 0 | 0 | 0 | 0 | 0 |
+| split → patch: edges with another bicycle safety, except across areas | 0 | 0 | 0 | 0 | 0 |
+| Without an equal edge, base → patch | 63,250 | 13,064 | 9,473 | 466 | 88 |
+| Without an equal edge, split → patch | 69,904 | 13,709 | 7,408 | 398 | 68 |
+| Without an equal edge, base → base again | 70,102 ¹ | 11,306 | 9,814 | 498 | 88 |
+| Places across areas with another bicycle safety, base → patch | 6,808 | 2,746 | 1,160 | 36 | 0 |
+| Places across areas with another bicycle safety, split → patch | 5,768 | 2,850 | 1,260 | 10 | 0 |
+| Places across areas with another bicycle safety, base → base again | 5,796 ¹ | 2,572 | 1,156 | 28 | 0 |
 
-@@LOW@@
+¹ Germany wasn't built a second time from the unmodified extract. These numbers are *base → split*, which
+are both built with **base**. The same 1,448 edges of shared relations change there as in *base → patch*.
+
+An edge counts as part of a shared relation if both of its nodes are on the same way of it. The
+Netherlands have no shared relations, so there *split* is the second build with **base**. The number of
+edges can differ by a few, too: by 1 in Austria and by up to 44 in Germany.
+
+The search assumes that the rest of a trip can be as safe as the safest street of the graph. That value,
+which OpenTripPlanner saves with the graph, is the same before and after: 0.26775 in Austria and Utah,
+0.42 in New Hampshire, 0.3213 in the Netherlands. In Germany, where only *split* and *patch* were compared
+this way, it is 0.16065 in both.
 
 Raw results: [`results/edges`](results/edges).
 
@@ -97,47 +131,58 @@ shared trail more than before, and [`map.py`](scripts/map.py) draws one of them:
 ## What does it cost?
 
 [`cost.yml`](.github/workflows/cost.yml) builds the same graph with both versions in alternating order, three
-pairs on each of two runners per country. These are the largest countries tried that fit in the memory of
-a runner without swapping. Medians, with the range in brackets:
+pairs on each of two runners per country. Both countries fit in the memory of a runner without swapping.
+Medians, with the range in brackets:
 
-| | Build time, base | Build time, patch | Processor time, base | Processor time, patch | Change of build time within a pair |
-| --- | --- | --- | --- | --- | --- |
-| Netherlands, runner 1 | 279.8 (278.4 to 285.2) s | 276.8 (273.6 to 284.6) s | 470.5 (465.1 to 473.1) s | 459.1 (451.7 to 468.4) s | -1.7% (-3.0% to +1.7%) |
-| Netherlands, runner 2 | 212.7 (211.6 to 219.5) s | 208.2 (207.8 to 211.2) s | 364.8 (362.1 to 372.2) s | 356.6 (355.6 to 362.4) s | -2.3% (-3.8% to -1.6%) |
-| Austria, runner 1 | 214.2 (211.2 to 219.2) s | 215.1 (210.5 to 216.2) s | 356.4 (354.0 to 371.7) s | 360.1 (355.4 to 363.1) s | -0.3% (-1.4% to +0.4%) |
-| Austria, runner 2 | 226.2 (222.4 to 227.7) s | 229.0 (225.8 to 229.8) s | 371.3 (365.3 to 372.4) s | 380.5 (371.7 to 382.7) s | +1.5% (+0.6% to +1.6%) |
+| | base | patch |
+| --- | --- | --- |
+| Netherlands, build time, runner 1 | 275.7 s (264.8 to 281.6) | 271.9 s (268.0 to 276.8) |
+| Netherlands, build time, runner 2 | 258.0 s (256.7 to 258.5) | 260.0 s (257.0 to 266.1) |
+| Austria, build time, runner 1 | 230.3 s (225.7 to 232.3) | 229.7 s (225.7 to 233.5) |
+| Austria, build time, runner 2 | 219.2 s (215.4 to 223.1) | 216.6 s (215.4 to 221.0) |
+| Netherlands, processor time, runner 1 | 458.7 s (441.5 to 487.9) | 463.4 s (449.3 to 481.1) |
+| Netherlands, processor time, runner 2 | 438.3 s (436.6 to 439.7) | 451.0 s (438.1 to 453.4) |
+| Austria, processor time, runner 1 | 377.8 s (371.6 to 383.7) | 383.2 s (382.1 to 387.9) |
+| Austria, processor time, runner 2 | 369.3 s (358.6 to 370.2) | 366.0 s (357.8 to 371.7) |
+| Netherlands, size of the graph | 743.3 MB | 743.3 MB |
+| Austria, size of the graph | 666.3 MB | 666.3 MB |
 
-Over all 12 pairs, the build time changes by a median of -0.9% (-3.8% to +1.7%). The graph has 743.3 MB for the
-Netherlands and 666.3 MB for Austria with both versions.
+Within the 12 pairs, the build time changes by −4.8% to +3.0% (median +0.6%, longer in 8 pairs), and the
+processor time by −7.9% to +5.0% (median +2.6%, more in 7 pairs). Builds of the same version on the same
+runner differ by up to 6% and 11%. So there is no measurable difference. The changed methods themselves take
+milliseconds, as the last table of this section shows.
 
-There is no measurable difference in build time or processor time.
+[`memory.yml`](.github/workflows/memory.yml) looks for the smallest heap with which a graph is built, in
+steps of 128 MB, with one try for each ([`smallest_heap.sh`](scripts/smallest_heap.sh)):
 
-[`memory.yml`](.github/workflows/memory.yml) looks for the smallest heap that is enough to build the graph.
-The largest heap left after a garbage collection, which is in the raw results too, isn't a good measure: with
-the same version it is between 6.3 and 10.0 GB for the Netherlands, depending on when the garbage is
-collected.
+| | base | patch |
+| --- | --- | --- |
+| Netherlands | 4,608 MB | 4,608 MB |
+| Austria | 3,968 MB | 3,968 MB |
 
-@@MEMORY@@
+`heap_after_gc_max_mib` in the raw results is the largest heap left after a garbage collection. It isn't a
+good measure of the memory that is needed: with the same version it is between 6,105 and 10,841 MiB for the
+Netherlands, depending on when the garbage is collected.
 
-The only extra work for all other relations is the check for `bicycle` in `route`. For all relations of a
-country together ([`RouteParsing.java`](scripts/RouteParsing.java)):
+[`RouteRelations.java`](scripts/RouteRelations.java) only adds and processes all route relations of a
+country, which includes every call of the changed methods:
 
-| | Relations | Cycling routes found, base / patch | Time, base | Time, patch |
-| --- | --- | --- | --- | --- |
-| Netherlands | 222,934 | 17,551 / 17,551 | 8.9 to 18.3 ms | 10.4 to 19.2 ms |
-| Austria | 182,399 | 2,137 / 2,143 | 15.3 to 17.0 ms | 17.2 to 19.7 ms |
+| | base | patch |
+| --- | --- | --- |
+| Netherlands: 93,034 route relations, 17,551 for bicycles | 20.0 ms (17.9 to 20.6), 1.04 MB allocated | 21.1 ms (20.8 to 23.9), 1.04 to 1.47 MB allocated |
+| Austria: 35,303 route relations, 2,137 (patch: 2,143) for bicycles | 11.2 ms (7.6 to 13.9), 0.29 MB allocated | 12.8 ms (8.4 to 13.7), 0.42 MB allocated |
 
-These are the medians of the separate runs. On the same runner the check takes about 1 to 3 ms longer with
-the change, for a build of several minutes.@@ALLOC@@
+There are two runs per version on each of three runners, and each run gives a median. The table has the
+median of these six, and their range.
 
 Raw results: [`results/cost`](results/cost).
 
 ## Tests
 
 [`tests.yml`](.github/workflows/tests.yml) runs the complete test suite on the change, including the
-integration tests, the formatting check and Checkstyle: 10,386 tests, no failures, 20 skipped.
-[`regression.yml`](.github/workflows/regression.yml) runs the new and extended test classes against the
-unmodified code: 18 of 29 tests fail there, and all pass with the change. 13 of the 18 fail because the
+integration tests, the formatting check and Checkstyle: 10,392 tests, no failures, 20 skipped.
+[`regression.yml`](.github/workflows/regression.yml) runs the new and the extended test class against the
+unmodified code: 23 of 35 tests fail there, and all pass with the change. 17 of the 23 fail because the
 method `bicycleNetworks()` doesn't exist there. Numbers per module: [`results/tests.txt`](results/tests.txt).
 
 ## Not tested
@@ -145,7 +190,7 @@ method `bicycleNetworks()` doesn't exist there. Numbers per module: [`results/te
 - A graph of the whole planet. The largest one is Germany.
 - Timings for Germany. It only fits on a runner with a lot of swapping, so it is only used to compare edges.
 - Transit, elevation data and vehicle rental. The street graphs are built from OpenStreetMap data only.
-- Trips with other bicycle profiles than the default one, and with the `norway` tag mapper.
+- Trips with other bicycle profiles than the default one or other tag mappers.
 
 ## Run it again
 

@@ -1,0 +1,44 @@
+{
+ "edges": {
+  "before": 9477751,
+  "after": 9477751
+ },
+ "edges without an equal one in the other graph": {
+  "before": 9814,
+  "after": 9814
+ },
+ "what differs in those": {
+  "StreetVehicleParkingLink: only before": 4380,
+  "StreetVehicleParkingLink: only after": 4380,
+  "StreetEdge: only before": 2633,
+  "StreetEdge: only after": 2633,
+  "AreaEdge: other name, street properties, walk safety, bicycle safety": 906,
+  "AreaEdge: other street properties": 698,
+  "AreaEdge: other name, street properties": 650,
+  "AreaEdge: other name, street properties, bicycle safety": 164,
+  "StreetVehicleParkingLink: other geometry": 144,
+  "AreaEdge: other name, street properties, walk safety": 96,
+  "AreaEdge: other street properties, bicycle safety": 58,
+  "VehicleParkingEdge: only before": 28,
+  "VehicleParkingEdge: only after": 28,
+  "AreaEdge: other street properties, walk safety, bicycle safety": 12,
+  "AreaEdge: other name": 10,
+  "StreetEdge: other name, geometry, metres, street properties, walk safety, bicycle safety": 10,
+  "StreetEdge: other geometry, metres, street properties": 8,
+  "StreetEdge: other name, geometry, metres, street properties, walk safety": 6,
+  "AreaEdge: other name, walk safety, bicycle safety": 4,
+  "StreetEdge: other name": 4,
+  "StreetEdge: other name, street properties, walk safety": 2,
+  "StreetEdge: other name, geometry, metres, street properties, bicycle safety": 1
+ },
+ "equal edges with another bicycle safety, between nodes of a member way": 0,
+ "equal edges with another bicycle safety, elsewhere, not across an area": 0,
+ "places with an edge across an area in both graphs": 258960,
+ "places with an edge across an area in only one graph": 0,
+ "places with an edge across an area and another bicycle safety, whatever else differs": 1156,
+ "bicycle safety after / before": {},
+ "member ways in the graph": 214,
+ "member ways that changed": 0,
+ "bicycle safety values": {},
+ "kilometres of edges changed per relation, both directions": {}
+}

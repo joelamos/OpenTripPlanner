@@ -1,0 +1,16 @@
+base: 10240 MB: built
+base: 6144 MB: built
+base: 4096 MB: out of memory
+base: 5120 MB: built
+base: 4608 MB: built
+base: 4352 MB: out of memory
+base: 4480 MB: out of memory
+base: smallest heap with which the graph was built: 4608 MB
+patch: 10240 MB: built
+patch: 6144 MB: built
+patch: 4096 MB: out of memory
+patch: 5120 MB: built
+patch: 4608 MB: built
+patch: 4352 MB: out of memory
+patch: 4480 MB: out of memory
+patch: smallest heap with which the graph was built: 4608 MB

@@ -1,28 +1,29 @@
 {
- "edges": 3461438,
- "edges in only one of the graphs": {
-  "before": 476,
-  "after": 476
+ "edges": {
+  "before": 3460962,
+  "after": 3460962
+ },
+ "edges without an equal one in the other graph": {
+  "before": 498,
+  "after": 498
  },
  "what differs in those": {
-  "AreaEdge: other street properties": 236,
-  "StreetEdge: only before": 136,
-  "StreetEdge: only after": 136,
-  "AreaEdge: other name, street properties": 70,
-  "StreetEdge: other geometry, metres, street properties": 12,
-  "AreaEdge: other name, street properties, walk safety, bicycle safety": 8,
-  "AreaEdge: other street properties, bicycle safety": 6,
-  "StreetVehicleParkingLink: only before": 4,
-  "AreaEdge: other name, street properties, bicycle safety": 4,
-  "StreetVehicleParkingLink: only after": 4
+  "AreaEdge: other street properties": 230,
+  "StreetEdge: only after": 148,
+  "StreetEdge: only before": 148,
+  "AreaEdge: other name, street properties": 86,
+  "AreaEdge: other name, street properties, walk safety, bicycle safety": 26,
+  "StreetEdge: other geometry, metres, street properties": 4,
+  "StreetVehicleParkingLink: only before": 2,
+  "AreaEdge: other street properties, bicycle safety": 2,
+  "StreetVehicleParkingLink: only after": 2
  },
- "edges with another bicycle safety, on a member way of a shared relation": 0,
- "edges with another bicycle safety, elsewhere": 0,
+ "equal edges with another bicycle safety, between nodes of a member way": 0,
+ "equal edges with another bicycle safety, elsewhere, not across an area": 0,
+ "places with an edge across an area in both graphs": 42240,
+ "places with an edge across an area in only one graph": 0,
+ "places with an edge across an area and another bicycle safety, whatever else differs": 28,
  "bicycle safety after / before": {},
- "lowest bicycle safety of a street edge": {
-  "before": 0.26775,
-  "after": 0.26775
- },
  "member ways in the graph": 1331,
  "member ways that changed": 0,
  "bicycle safety values": {},
