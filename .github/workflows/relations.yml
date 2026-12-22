@@ -1,0 +1,34 @@
+name: Only the route relations
+on:
+  push:
+    branches: [multi-value-routes-evidence]
+    paths: [.github/workflows/relations.yml, commits.env]
+permissions: {}
+jobs:
+  # Only the step that uses the changed methods, without loading the member ways.
+  relations:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3]
+        name: [netherlands, austria]
+    env:
+      NAME: ${{ matrix.name }}
+      RUNNER_NUMBER: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/jars
+      - uses: ./.github/actions/extract
+        with:
+          region: europe/${{ matrix.name }}
+      - run: |
+          mkdir -p out
+          for v in base patch patch base; do
+            java -Xmx12g -cp jars/$v.jar scripts/RouteRelations.java data/*.pbf | tail -1 | sed "s/^/$v: /" | tee -a "out/routes-$NAME-$RUNNER_NUMBER.txt"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: routes-${{ matrix.name }}-${{ matrix.runner }}
+          path: out
