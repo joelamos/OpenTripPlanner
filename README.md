@@ -12,60 +12,75 @@ A **shared relation** below is a `type=route` relation with `bicycle` in a list,
 
 ## Does a shared relation now count like separate ones?
 
-[`states.yml`](.github/workflows/states.yml) and [`edges.yml`](.github/workflows/edges.yml) build street
-graphs and compare every edge, with all its properties:
+### Every way after the import
+
+[`ways.yml`](.github/workflows/ways.yml) reads an extract the way OpenTripPlanner does, processes the
+relations, and writes down every way and area it keeps: all tags, and the bicycle safety, walk safety and
+permissions that five tag mappers derive from them ([`DumpWays.java`](scripts/DumpWays.java)). The street
+graph is built from this. The change is only used in this step, so a way that is the same here can't be
+treated differently later. The result has no randomness: two equal runs give the same file.
 
 - **base → patch**: what the change does.
-- **split → patch**: *split* is built with **base** from an extract in which
+- **split → patch**: *split* is read with **base** from an extract in which
   [`split_relations.py`](scripts/split_relations.py) replaced each shared relation by one relation per
-  mode. If the change is right, both have the same bicycle safety everywhere.
-- **base → base again** (states only): two builds of the same thing, to see what differs anyway.
+  mode. If the change is right, both are identical.
+- **base → base again**: must be identical, too.
 
-| | Utah | New Hampshire | @@C@@ |
-| --- | --- | --- | --- |
-| Edges | 3,460,962 | 1,489,683 | @@ |
-| Shared relations | 47 | 5 | @@ |
-| Their ways that get the bonus / that are in the graph | 1,129 / 1,331 | 46 / 46 | @@ |
-| Edges of these ways with another bicycle safety, base → patch | 6,280 | 138 | @@ |
-| Other edges with another bicycle safety, base → patch | 0 | 0 | @@ |
-| Edges with another bicycle safety, split → patch | 0 | 0 | @@ |
-| Edges without a counterpart, base → patch | 424 | 92 | @@ |
-| Edges without a counterpart, split → patch | 486 | 88 | @@ |
-| Edges without a counterpart, base → base again | 476 | 92 | not built |
+@@WAYSTABLE@@
 
-The new bicycle safety is 0.7 times the old one, or 0.875 times where the way has `bicycle=designated`,
-because the bonus for that is replaced by the one for a cycling network. The 202 other ways in Utah
-already had the bonus: 192 are in an ordinary cycling route too, and 10 have a tag like `lcn=yes`.
+The bonus for a cycling network is a factor of 0.7, or 0.85 with the Norwegian mapper. Where the way has
+`bicycle=designated`, the change is 0.875, because the bonus for that tag (0.8) is replaced by 0.7. The
+mappers give the bonus for `lcn`, `rcn` and `ncn`, but not for `icn`. That is so for ordinary relations,
+too, and the change keeps it.
 
-The edges without a counterpart have nothing to do with the change. OpenTripPlanner doesn't build exactly
-the same graph twice: which edges across an open area it keeps, and which of several overlapping areas
-gives them their name and permissions, depends on the order of hash sets.
+Raw results: [`results/ways`](results/ways).
 
-The search assumes that the rest of a trip can be as safe as the safest street of the graph. That value
-is the same before and after: 0.26775 in Utah, 0.42 in New Hampshire@@LOW@@.
+### Every edge of the street graph
+
+[`states.yml`](.github/workflows/states.yml) and [`edges.yml`](.github/workflows/edges.yml) build the graphs
+and compare every edge with all its properties, to check that nothing unexpected happens later on. For
+Germany they use the `germany` tag mapper, otherwise the default one.
+
+OpenTripPlanner doesn't build exactly the same graph twice, with or without the change. Which edges
+across an open area it keeps, and which of several overlapping areas gives them their name, permissions and
+safety, depends on the order of hash sets. Edges that are split at a link differ as well. So some edges
+have no equal one in the other graph, and the second build with **base** shows how many are normal.
+
+@@EDGESTABLE@@
+
+@@LOW@@
 
 Raw results: [`results/edges`](results/edges).
 
 ## Do trips change?
 
-[`trips.yml`](.github/workflows/trips.yml) runs a server for each version and plans the same 500 bicycle
-trips on both, with the default profile, `SAFE_STREETS`. The trips are 1 to 10 km long, picked at random
-but the same in every run, and start and end on or up to 1.5 km from a shared relation. The control trips
-are in an area of the same graph without shared relations.
+[`trips.yml`](.github/workflows/trips.yml) runs a server for each version and requests the same 500 bicycle
+trips from both, with the default profile, `SAFE_STREETS`. The ends are picked at random, but are the same in
+every run. They are on a shared relation or up to 1.5 km north or south and east or west of it, and 1 to
+10 km apart in a straight line. The control trips are in an area of the same graph without shared relations.
 
 | | Utah | New Hampshire | Austria |
 | --- | --- | --- | --- |
 | Trips near shared relations that take another way | 128 of 500 | 61 of 500 | 116 of 500 |
-| Median response, base / patch | 2.38 / 2.31 ms | 2.57 / 2.41 ms | 4.55 / 4.58 ms |
-| 5% to 95%, base | 1.49 to 13.50 ms | 1.73 to 4.02 ms | 3.13 to 11.49 ms |
-| 5% to 95%, patch | 1.48 to 13.27 ms | 1.71 to 3.93 ms | 3.21 to 11.01 ms |
-| Control trips that differ in anything | 0 of 500 | 0 of 500 | 0 of 500 |
-| Median response of the control, base / patch | 3.57 / 3.55 ms | 6.81 / 6.70 ms | 75.61 / 74.37 ms |
-| 5% to 95% of the control, base | 1.55 to 6.39 ms | 2.56 to 22.96 ms | 7.87 to 211.19 ms |
-| 5% to 95% of the control, patch | 1.52 to 6.44 ms | 2.53 to 22.61 ms | 8.09 to 213.00 ms |
+| Median response, base / patch | 5.26 / 5.14 ms | 2.92 / 2.90 ms | 4.28 / 4.19 ms |
+| 5% to 95%, base | 3.62 to 23.40 ms | 1.66 to 4.55 ms | 2.99 to 11.02 ms |
+| 5% to 95%, patch | 3.49 to 23.08 ms | 1.66 to 4.57 ms | 3.02 to 10.51 ms |
+| Control trips that differ in anything | 0 of 500 | 0 of 500 | 3 of 500, see below |
+| Median response of the control, base / patch | 7.49 / 7.52 ms | 7.15 / 7.28 ms | 73.33 / 73.43 ms |
+| 5% to 95% of the control, base | 3.58 to 12.44 ms | 2.96 to 22.87 ms | 7.91 to 208.71 ms |
+| 5% to 95% of the control, patch | 3.61 to 12.68 ms | 2.93 to 23.64 ms | 8.03 to 210.84 ms |
 
 Each version answered 2,500 timed requests per row, and the servers took turns. There is no measurable
-difference in the response time. The control areas are Tooele, Manchester and Nashua, and Vienna.
+difference in the response time. The control areas are Tooele, Manchester and Nashua, and Vienna. No route
+was found, with either version, for 4 of the trips near shared relations in Utah, 53 control trips there, and
+2 control trips in Vienna.
+
+The 3 control trips in Vienna don't differ because of the change. Two graphs built with **base** differ in
+exactly these trips, too, because no two builds are completely equal (see above). An earlier run built both
+versions of the Austrian graph as well
+([`austria-control-other-builds.json.gz`](results/trips/austria-control-other-builds.json.gz)). There, both
+gave the same 500 answers, and these are also the answers of **patch** in this run. Only the graph of
+**base** in this run differs.
 
 In 4 of the 1,500 trips near shared relations the generalized cost is slightly higher with the change (at
 most 0.83%), although no street got worse. This fits a known limit of the search: it can miss the best way
