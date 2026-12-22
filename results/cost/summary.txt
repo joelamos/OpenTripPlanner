@@ -1,0 +1,30 @@
+cost-austria-1.jsonl: 3 pairs
+  wall_s: base 214.22 (211.24 to 219.23), patch 215.12 (210.51 to 216.18); within pairs -0.35% (-1.39 to +0.42)
+  cpu_s: base 356.4 (354.0 to 371.7), patch 360.1 (355.4 to 363.1); within pairs +0.40% (-2.31 to +1.04)
+  peak_rss_mib: base 12,578 (12,547 to 12,625), patch 12,613 (12,611 to 12,627); within pairs +0.39% (-0.10 to +0.51)
+  heap_after_gc_max_mib: base 5,581 (5,561 to 5,789), patch 5,689 (5,641 to 5,773); within pairs +1.44% (-0.28 to +1.94)
+  graph_bytes: base 666,350,049 (666,349,929 to 666,350,049), patch 666,350,004 (666,349,979 to 666,350,023); within pairs -0.00% (-0.00 to +0.00)
+cost-austria-2.jsonl: 3 pairs
+  wall_s: base 226.18 (222.44 to 227.66), patch 229.03 (225.76 to 229.83); within pairs +1.49% (+0.60 to +1.61)
+  cpu_s: base 371.3 (365.3 to 372.4), patch 380.5 (371.7 to 382.7); within pairs +2.48% (+1.75 to +2.77)
+  peak_rss_mib: base 12,628 (12,578 to 12,657), patch 12,582 (12,533 to 12,586); within pairs -0.56% (-0.75 to +0.03)
+  heap_after_gc_max_mib: base 5,701 (5,545 to 5,736), patch 5,573 (5,529 to 5,761); within pairs -2.25% (-3.61 to +3.90)
+  graph_bytes: base 666,350,023 (666,350,023 to 666,350,049), patch 666,349,951 (666,349,931 to 666,350,023); within pairs -0.00% (-0.00 to -0.00)
+cost-netherlands-1.jsonl: 3 pairs
+  wall_s: base 279.8 (278.43 to 285.21), patch 276.77 (273.57 to 284.62); within pairs -1.75% (-2.96 to +1.72)
+  cpu_s: base 470.5 (465.1 to 473.1), patch 459.1 (451.7 to 468.4); within pairs -2.42% (-2.88 to -0.99)
+  peak_rss_mib: base 12,681 (12,672 to 12,687), patch 12,742 (12,726 to 12,747); within pairs +0.43% (+0.43 to +0.52)
+  heap_after_gc_max_mib: base 9,457 (6,565 to 9,893), patch 9,749 (9,725 to 9,989); within pairs +2.83% (-1.46 to +52.16)
+  graph_bytes: base 743,333,119 (743,333,093 to 743,333,219), patch 743,333,295 (743,333,177 to 743,333,295); within pairs +0.00% (+0.00 to +0.00)
+cost-netherlands-2.jsonl: 3 pairs
+  wall_s: base 212.66 (211.56 to 219.47), patch 208.17 (207.82 to 211.22); within pairs -2.28% (-3.76 to -1.60)
+  cpu_s: base 364.8 (362.1 to 372.2), patch 356.6 (355.6 to 362.4); within pairs -2.25% (-2.63 to -1.80)
+  peak_rss_mib: base 12,692 (12,664 to 12,710), patch 12,727 (12,695 to 12,739); within pairs +0.13% (+0.02 to +0.59)
+  heap_after_gc_max_mib: base 6,684 (6,342 to 9,964), patch 9,961 (9,929 to 9,976); within pairs +49.03% (+0.12 to +56.56)
+  graph_bytes: base 743,333,181 (743,332,894 to 743,333,219), patch 743,333,219 (743,332,894 to 743,333,285); within pairs +0.00% (-0.00 to +0.00)
+all runners, change within a pair:
+  wall_s: median -0.87% (-3.76 to +1.72), n=12
+  cpu_s: median -1.39% (-2.88 to +2.77), n=12
+  peak_rss_mib: median +0.26% (-0.75 to +0.59), n=12
+  heap_after_gc_max_mib: median +1.69% (-3.61 to +56.56), n=12
+  graph_bytes: median +0.00% (-0.00 to +0.00), n=12

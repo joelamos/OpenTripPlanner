@@ -1,0 +1,12 @@
+{"label": "base", "exit": 0, "wall_s": 211.56, "cpu_s": 364.8, "peak_rss_mib": 12664, "heap_after_gc_max_mib": 9964, "swapped_mib": 0}
+{"label": "base", "graph_bytes": 743332894}
+{"label": "patch", "exit": 0, "wall_s": 208.17, "cpu_s": 356.6, "peak_rss_mib": 12739, "heap_after_gc_max_mib": 9976, "swapped_mib": 0}
+{"label": "patch", "graph_bytes": 743333219}
+{"label": "patch", "exit": 0, "wall_s": 211.22, "cpu_s": 362.4, "peak_rss_mib": 12727, "heap_after_gc_max_mib": 9929, "swapped_mib": 0}
+{"label": "patch", "graph_bytes": 743332894}
+{"label": "base", "exit": 0, "wall_s": 219.47, "cpu_s": 372.2, "peak_rss_mib": 12710, "heap_after_gc_max_mib": 6342, "swapped_mib": 0}
+{"label": "base", "graph_bytes": 743333219}
+{"label": "base", "exit": 0, "wall_s": 212.66, "cpu_s": 362.1, "peak_rss_mib": 12692, "heap_after_gc_max_mib": 6684, "swapped_mib": 0}
+{"label": "base", "graph_bytes": 743333181}
+{"label": "patch", "exit": 0, "wall_s": 207.82, "cpu_s": 355.6, "peak_rss_mib": 12695, "heap_after_gc_max_mib": 9961, "swapped_mib": 0}
+{"label": "patch", "graph_bytes": 743333285}

@@ -81,7 +81,41 @@ shared trail more than before, and [`map.py`](scripts/map.py) draws one of them:
 
 ## What does it cost?
 
-@@COST@@
+[`cost.yml`](.github/workflows/cost.yml) builds the same graph with both versions in alternating order, three
+pairs on each of two runners per country. These are the largest countries tried that fit in the memory of
+a runner without swapping. Medians, with the range in brackets:
+
+| | Build time, base | Build time, patch | Processor time, base | Processor time, patch | Change of build time within a pair |
+| --- | --- | --- | --- | --- | --- |
+| Netherlands, runner 1 | 279.8 (278.4 to 285.2) s | 276.8 (273.6 to 284.6) s | 470.5 (465.1 to 473.1) s | 459.1 (451.7 to 468.4) s | -1.7% (-3.0% to +1.7%) |
+| Netherlands, runner 2 | 212.7 (211.6 to 219.5) s | 208.2 (207.8 to 211.2) s | 364.8 (362.1 to 372.2) s | 356.6 (355.6 to 362.4) s | -2.3% (-3.8% to -1.6%) |
+| Austria, runner 1 | 214.2 (211.2 to 219.2) s | 215.1 (210.5 to 216.2) s | 356.4 (354.0 to 371.7) s | 360.1 (355.4 to 363.1) s | -0.3% (-1.4% to +0.4%) |
+| Austria, runner 2 | 226.2 (222.4 to 227.7) s | 229.0 (225.8 to 229.8) s | 371.3 (365.3 to 372.4) s | 380.5 (371.7 to 382.7) s | +1.5% (+0.6% to +1.6%) |
+
+Over all 12 pairs, the build time changes by a median of -0.9% (-3.8% to +1.7%). The graph has 743.3 MB for the
+Netherlands and 666.3 MB for Austria with both versions.
+
+There is no measurable difference in build time or processor time.
+
+[`memory.yml`](.github/workflows/memory.yml) looks for the smallest heap that is enough to build the graph.
+The largest heap left after a garbage collection, which is in the raw results too, isn't a good measure: with
+the same version it is between 6.3 and 10.0 GB for the Netherlands, depending on when the garbage is
+collected.
+
+@@MEMORY@@
+
+The only extra work for all other relations is the check for `bicycle` in `route`. For all relations of a
+country together ([`RouteParsing.java`](scripts/RouteParsing.java)):
+
+| | Relations | Cycling routes found, base / patch | Time, base | Time, patch |
+| --- | --- | --- | --- | --- |
+| Netherlands | 222,934 | 17,551 / 17,551 | 8.9 to 18.3 ms | 10.4 to 19.2 ms |
+| Austria | 182,399 | 2,137 / 2,143 | 15.3 to 17.0 ms | 17.2 to 19.7 ms |
+
+These are the medians of the separate runs. On the same runner the check takes about 1 to 3 ms longer with
+the change, for a build of several minutes.@@ALLOC@@
+
+Raw results: [`results/cost`](results/cost).
 
 ## Tests
 
@@ -93,7 +127,10 @@ method `bicycleNetworks()` doesn't exist there. Numbers per module: [`results/te
 
 ## Not tested
 
-@@NOT@@
+- A graph of the whole planet. The largest one is Germany.
+- Timings for Germany. It only fits on a runner with a lot of swapping, so it is only used to compare edges.
+- Transit, elevation data and vehicle rental. The street graphs are built from OpenStreetMap data only.
+- Trips with other bicycle profiles than the default one, and with the `norway` tag mapper.
 
 ## Run it again
 

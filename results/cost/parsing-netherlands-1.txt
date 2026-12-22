@@ -1,0 +1,4 @@
+base: 222934 relations, 93034 with type=route, 17551 cycling routes: median 18050.1 us per pass over all of them (min 17739.3, max 18649.8)
+patch: 222934 relations, 93034 with type=route, 17551 cycling routes: median 19243.1 us per pass over all of them (min 18806.6, max 19735.6)
+patch: 222934 relations, 93034 with type=route, 17551 cycling routes: median 19153.3 us per pass over all of them (min 18688.4, max 19764.9)
+base: 222934 relations, 93034 with type=route, 17551 cycling routes: median 18250.5 us per pass over all of them (min 17940.0, max 19186.4)
