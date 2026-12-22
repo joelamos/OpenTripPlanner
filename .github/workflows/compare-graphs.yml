@@ -1,13 +1,9 @@
-name: Compare the graphs of a country again
-# Uses the edges stored by compare-country.yml, for as long as GitHub keeps them (7 days).
+name: Compare the graphs of a country
 on:
   workflow_call:
     inputs:
       name: { type: string, required: true }
-      run: { type: string, required: true }
-  push:
-    branches: [multi-value-routes-evidence]
-    paths: [.github/workflows/compare-graphs.yml]
+      stored-run: { type: string, default: '' }
 permissions: {}
 jobs:
   compare:
@@ -15,13 +11,16 @@ jobs:
     timeout-minutes: 180
     permissions: { actions: read }
     env:
-      NAME: ${{ inputs.name || 'germany' }}
-      RUN: ${{ inputs.run || '51037079425' }}
+      NAME: ${{ inputs.name }}
+      STORED_RUN: ${{ inputs.stored-run }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - run: |
-          for v in base patch split; do gh run download "$RUN" --repo "$GITHUB_REPOSITORY" -n "graph-$NAME-$v" -D in; done
+          for v in base patch split; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "graph-$NAME-$v" -D in ||
+              gh run download "$STORED_RUN" --repo "$GITHUB_REPOSITORY" -n "graph-$NAME-$v" -D in
+          done
           mkdir out && cp in/*.jsonl in/trails-*.json out/
           compare() {
             echo "== $1 -> $2"
@@ -33,5 +32,5 @@ jobs:
           compare base split "$NAME-base-split"
       - uses: actions/upload-artifact@v7
         with:
-          name: edges-${{ inputs.name || 'germany' }}
+          name: edges-${{ inputs.name }}
           path: out

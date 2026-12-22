@@ -2,14 +2,14 @@ name: Every edge of the graph, countries
 on:
   push:
     branches: [multi-value-routes-evidence]
-    paths: [.github/workflows/edges.yml, .github/workflows/compare-country.yml, commits.env]
+    paths: [.github/workflows/edges.yml, .github/workflows/compare-country.yml, .github/workflows/compare-graphs.yml, commits.env]
 permissions: {}
 jobs:
   germany:
     uses: ./.github/workflows/compare-country.yml
     permissions: { actions: read }
-    with: { region: europe/germany, name: germany, mapper: germany, heap: 31g, swap: 48G }
+    with: { region: europe/germany, name: germany, mapper: germany, heap: 31g, swap: 48G, stored-run: '51037079425' }
   netherlands:
     uses: ./.github/workflows/compare-country.yml
     permissions: { actions: read }
-    with: { region: europe/netherlands, name: netherlands, mapper: default, heap: 24g, swap: 24G }
+    with: { region: europe/netherlands, name: netherlands, mapper: default, heap: 24g, swap: 24G, stored-run: '51037079425', builds: '["patch"]' }

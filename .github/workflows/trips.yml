@@ -1,4 +1,4 @@
-name: Bike trips on running servers
+name: Bike trips and response times
 on:
   push:
     branches: [multi-value-routes-evidence]

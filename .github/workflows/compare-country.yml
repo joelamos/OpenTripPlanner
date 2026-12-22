@@ -7,6 +7,10 @@ on:
       mapper: { type: string, required: true }
       heap: { type: string, required: true }
       swap: { type: string, required: true }
+      # Builds with the base version don't depend on the change. Take those that aren't in `builds` from
+      # an earlier run, unless this is empty.
+      stored-run: { type: string, default: '' }
+      builds: { type: string, default: '["patch", "split"]' }
 permissions: {}
 env:
   REGION: ${{ inputs.region }}
@@ -17,6 +21,7 @@ env:
 jobs:
   # The first build shows whether the country fits at all.
   base:
+    if: inputs.stored-run == ''
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 355
     steps: &build
@@ -56,15 +61,19 @@ jobs:
           compression-level: 0
   others:
     needs: base
+    if: always() && contains(fromJSON('["success", "skipped"]'), needs.base.result)
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 355
     strategy:
       fail-fast: false
       matrix:
-        run: [patch, split]
+        run: ${{ fromJSON(inputs.builds) }}
     steps: *build
   compare:
     needs: others
+    if: always() && needs.others.result == 'success'
     uses: ./.github/workflows/compare-graphs.yml
-    with: { name: "${{ inputs.name }}", run: "${{ github.run_id }}" }
     permissions: { actions: read }
+    with:
+      name: ${{ inputs.name }}
+      stored-run: ${{ inputs.stored-run }}

@@ -28,10 +28,10 @@ jobs:
           mkdir -p out
           bash scripts/pairs.sh data/*.pbf 12g 3 "out/cost-$NAME-$RUNNER_NUMBER.jsonl"
           python scripts/summarize_costs.py out/cost-*.jsonl
-      - name: Only the check of every relation
+      - name: Only the route relations
         run: |
           for v in base patch patch base; do
-            java -Xmx12g -cp jars/$v.jar scripts/RouteParsing.java data/*.pbf | tail -1 | sed "s/^/$v: /" | tee -a "out/parsing-$NAME-$RUNNER_NUMBER.txt"
+            java -Xmx12g -cp jars/$v.jar scripts/RouteRelations.java data/*.pbf | tail -1 | sed "s/^/$v: /" | tee -a "out/routes-$NAME-$RUNNER_NUMBER.txt"
           done
       - if: always()
         uses: actions/upload-artifact@v7

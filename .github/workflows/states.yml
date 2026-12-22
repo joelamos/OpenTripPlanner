@@ -1,4 +1,4 @@
-name: Every edge of the graph, example states and Austria
+name: Every edge of the graph, Austria and two states
 on:
   push:
     branches: [multi-value-routes-evidence]
