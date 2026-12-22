@@ -1,0 +1,39 @@
+{
+ "ways and areas": 2766523,
+ "ways and areas with any difference": 214,
+ "member ways of shared relations": 214,
+ "member ways with another bicycle safety, default mapper": 143,
+ "member ways with another bicycle safety, finland mapper": 143,
+ "member ways with another bicycle safety, germany mapper": 143,
+ "member ways with another bicycle safety, norway mapper": 143,
+ "member ways with another bicycle safety, uk mapper": 143,
+ "member ways with other network tags": 214,
+ "network tags": {
+  "none -> lcn=yes": 143,
+  "rcn=yes -> lcn=yes,rcn=yes": 61,
+  "icn=yes,ncn=yes,rcn=yes -> icn=yes,lcn=yes,ncn=yes,rcn=yes": 8,
+  "ncn=yes,rcn=yes -> lcn=yes,ncn=yes,rcn=yes": 2
+ },
+ "bicycle safety after / before, both directions": {
+  "default": {
+   "0.700": 276,
+   "0.875": 10
+  },
+  "germany": {
+   "0.700": 276,
+   "0.875": 10
+  },
+  "norway": {
+   "0.850": 286
+  },
+  "finland": {
+   "0.700": 276,
+   "0.875": 10
+  },
+  "uk": {
+   "0.700": 276,
+   "0.875": 10
+  }
+ },
+ "identical": false
+}

@@ -1,0 +1,14 @@
+{
+ "ways and areas": 753241,
+ "ways and areas with any difference": 0,
+ "member ways of shared relations": 1331,
+ "network tags": {},
+ "bicycle safety after / before, both directions": {
+  "default": {},
+  "germany": {},
+  "norway": {},
+  "finland": {},
+  "uk": {}
+ },
+ "identical": true
+}
