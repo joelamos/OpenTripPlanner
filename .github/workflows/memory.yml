@@ -22,13 +22,8 @@ jobs:
       - uses: ./.github/actions/extract
         with:
           region: europe/${{ matrix.name }}
-      - name: Only the route relations
-        run: |
-          mkdir -p out
-          for v in base patch patch base; do
-            java -Xmx12g -cp jars/$v.jar scripts/RouteRelations.java data/*.pbf | tail -1 | sed "s/^/$v: /" | tee -a "out/routes-$NAME-3.txt"
-          done
       - run: |
+          mkdir -p out
           for v in base patch; do bash scripts/smallest_heap.sh jars/$v.jar data/*.pbf $v 2048 10240 | tee -a "out/heap-$NAME.txt"; done
       - if: always()
         uses: actions/upload-artifact@v7

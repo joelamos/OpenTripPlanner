@@ -7,8 +7,8 @@ on:
       mapper: { type: string, required: true }
       heap: { type: string, required: true }
       swap: { type: string, required: true }
-      # Builds with the base version don't depend on the change. Take those that aren't in `builds` from
-      # an earlier run, unless this is empty.
+      # Builds with the base version don't depend on the change. With the number of an earlier run, those
+      # that aren't in `builds` are taken from there, as long as GitHub keeps them (7 days).
       stored-run: { type: string, default: '' }
       builds: { type: string, default: '["patch", "split"]' }
 permissions: {}
@@ -77,3 +77,4 @@ jobs:
     with:
       name: ${{ inputs.name }}
       stored-run: ${{ inputs.stored-run }}
+      builds: ${{ inputs.builds }}

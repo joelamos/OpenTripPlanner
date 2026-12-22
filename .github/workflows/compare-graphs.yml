@@ -4,6 +4,7 @@ on:
     inputs:
       name: { type: string, required: true }
       stored-run: { type: string, default: '' }
+      builds: { type: string, default: '' }
 permissions: {}
 jobs:
   compare:
@@ -13,13 +14,15 @@ jobs:
     env:
       NAME: ${{ inputs.name }}
       STORED_RUN: ${{ inputs.stored-run }}
+      BUILDS: ${{ inputs.builds }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - run: |
           for v in base patch split; do
-            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "graph-$NAME-$v" -D in ||
-              gh run download "$STORED_RUN" --repo "$GITHUB_REPOSITORY" -n "graph-$NAME-$v" -D in
+            run=$GITHUB_RUN_ID
+            if [ -n "$STORED_RUN" ] && [[ "$BUILDS" != *"\"$v\""* ]]; then run=$STORED_RUN; fi
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" -n "graph-$NAME-$v" -D in
           done
           mkdir out && cp in/*.jsonl in/trails-*.json out/
           compare() {

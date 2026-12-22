@@ -53,6 +53,7 @@ class RouteRelations {
     var threads = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
     long before = threads.getCurrentThreadAllocatedBytes();
     process(routes);
+    long allocated = threads.getCurrentThreadAllocatedBytes() - before;
     System.out.printf(
       "%d route relations, %d for bicycles: median %.2f ms (%.2f to %.2f), %.2f MB allocated%n",
       routes.size(),
@@ -60,7 +61,7 @@ class RouteRelations {
       millis[millis.length / 2],
       millis[0],
       millis[millis.length - 1],
-      (threads.getCurrentThreadAllocatedBytes() - before) / 1e6
+      allocated / 1e6
     );
   }
 
