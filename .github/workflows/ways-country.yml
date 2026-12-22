@@ -1,0 +1,68 @@
+name: Every way after the import, Germany
+on:
+  push:
+    branches: [multi-value-routes-evidence]
+    paths: [.github/workflows/ways-country.yml, commits.env]
+permissions: {}
+env:
+  REGION: europe/germany
+  NAME: germany
+jobs:
+  # The same as ways.yml, with one job for each time the extract is read. It only fits in the memory of a
+  # runner with a lot of swapping, so all of them in one job would take too long.
+  dump:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [base, patch, split, again]
+    env:
+      RUN: ${{ matrix.run }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/jars
+      - uses: ./.github/actions/extract
+        with:
+          region: europe/germany
+      - run: sudo fallocate -l 40G /swap && sudo chmod 600 /swap && sudo mkswap /swap > /dev/null && sudo swapon /swap
+      - run: |
+          extract=$(ls data/*.pbf) jar=base
+          mkdir out
+          if [ "$RUN" = patch ]; then jar=patch; fi
+          if [ "$RUN" = base ]; then python scripts/trails.py "$extract" out/trails.json; fi
+          if [ "$RUN" = split ]; then
+            python scripts/split_relations.py "$extract" split.osm.pbf
+            extract=split.osm.pbf
+          fi
+          time java -Xmx31g -cp "jars/$jar.jar" scripts/DumpWays.java "$extract" "out/$RUN.tsv.gz" | grep ^ways
+      - if: always()
+        run: free -m; df -h .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dump-${{ matrix.run }}
+          path: out
+          retention-days: 7
+          compression-level: 0
+  compare:
+    needs: dump
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    permissions: { actions: read }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dump-*
+          path: in
+          merge-multiple: true
+      - run: |
+          mkdir out
+          compare() { echo "== $1 -> $2"; python3 scripts/compare_ways.py "in/$1.tsv.gz" "in/$2.tsv.gz" in/trails.json "out/$NAME$3.json"; }
+          compare base patch ""
+          compare split patch -split
+          compare base again -again
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ways-country
+          path: out
