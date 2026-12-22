@@ -121,15 +121,17 @@ report = {
     "lowest bicycle safety of a street edge": lowest,
     "member ways in the graph": len(seen),
     "member ways that changed": len(changed_ways),
-    "member ways that did not change": dict(collections.Counter(why(ways[w]) for w in seen - changed_ways)),
 }
+if changed:
+    unchanged = {w: why(ways[w]) for w in seen - changed_ways}
+    report["member ways that did not change"] = dict(collections.Counter(unchanged.values()))
+    report["no reason found for"] = sorted(w for w, reason in unchanged.items() if reason == "no reason found")
 for k, v in report.items():
     print(f"{k}: {v}")
 for example in (only["before"][:3], only["after"][:3], elsewhere[:3]):
     for e in example:
         print("  ", e)
 if len(sys.argv) > 4:
-    report["no reason found for"] = sorted(w for w in seen - changed_ways if why(ways[w]) == "no reason found")
     report["bicycle safety values"] = dict(collections.Counter(f"{u} -> {v}" for _, _, u, v in changed).most_common())
     report["kilometres of edges changed per relation, both directions"] = {
         f"{r} {trails[r]['name']} ({trails[r]['route']}, {trails[r]['network'] or 'no network'})": round(m / 1000, 1)

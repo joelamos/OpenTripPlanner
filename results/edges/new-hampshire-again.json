@@ -1,0 +1,26 @@
+{
+ "edges": 1489775,
+ "edges in only one of the graphs": {
+  "before": 92,
+  "after": 92
+ },
+ "what differs in those": {
+  "AreaEdge: other name, street properties": 46,
+  "StreetEdge: only after": 40,
+  "StreetEdge: only before": 40,
+  "AreaEdge: other street properties": 4,
+  "StreetVehicleParkingLink: only after": 2,
+  "StreetVehicleParkingLink: only before": 2
+ },
+ "edges with another bicycle safety, on a member way of a shared relation": 0,
+ "edges with another bicycle safety, elsewhere": 0,
+ "bicycle safety after / before": {},
+ "lowest bicycle safety of a street edge": {
+  "before": 0.42,
+  "after": 0.42
+ },
+ "member ways in the graph": 46,
+ "member ways that changed": 0,
+ "bicycle safety values": {},
+ "kilometres of edges changed per relation, both directions": {}
+}
