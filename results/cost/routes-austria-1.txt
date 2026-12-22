@@ -1,4 +1,4 @@
-base: 35303 route relations, 2137 for bicycles: median 12.07 ms (10.65 to 14.28), 0.29 MB allocated
-patch: 35303 route relations, 2143 for bicycles: median 12.14 ms (9.55 to 13.59), 0.42 MB allocated
-patch: 35303 route relations, 2143 for bicycles: median 13.53 ms (12.58 to 15.27), 0.42 MB allocated
-base: 35303 route relations, 2137 for bicycles: median 10.24 ms (9.16 to 12.11), 0.29 MB allocated
+base: 35303 route relations, 2137 for bicycles: median 5.86 ms (5.31 to 6.55), 0.31 MB allocated
+patch: 35303 route relations, 2143 for bicycles: median 6.87 ms (6.20 to 7.54), 0.37 MB allocated
+patch: 35303 route relations, 2143 for bicycles: median 6.32 ms (6.19 to 6.61), 0.37 MB allocated
+base: 35303 route relations, 2137 for bicycles: median 4.72 ms (4.69 to 4.93), 0.26 MB allocated

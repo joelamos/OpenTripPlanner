@@ -19,10 +19,8 @@ jobs:
           - { region: north-america/us/new-hampshire, heap: 8g }
           - { region: europe/austria, heap: 12g }
           - { region: europe/netherlands, heap: 12g }
-          - { region: europe/germany, heap: 31g, swap: 40G }
     env:
       HEAP: ${{ matrix.heap }}
-      SWAP: ${{ matrix.swap }}
       REGION: ${{ matrix.region }}
     steps:
       - uses: actions/checkout@v7
@@ -30,8 +28,6 @@ jobs:
       - uses: ./.github/actions/extract
         with:
           region: ${{ matrix.region }}
-      - if: matrix.swap
-        run: sudo fallocate -l "$SWAP" /swap && sudo chmod 600 /swap && sudo mkswap /swap > /dev/null && sudo swapon /swap
       - run: |
           extract=$(ls data/*.pbf) name=$(basename "$REGION")
           mkdir out

@@ -1,0 +1,10 @@
+Safest bicycle safety of a graph, as saved by OpenTripPlanner for the search, from the logs of the runs
+
+run 51075391983, states.yml
+austria: base 0.26775, base again 0.26775, patch 0.26775, split 0.26775
+new-hampshire: base 0.42, base again 0.42, patch 0.42, split 0.42
+utah: base 0.26775, base again 0.26775, patch 0.26775, split 0.26775
+
+run 51075392055, edges.yml
+germany: patch 0.16065, split 0.16065
+netherlands: patch 0.3213
