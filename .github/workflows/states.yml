@@ -5,7 +5,7 @@ on:
     paths: [.github/workflows/states.yml, commits.env]
 permissions: {}
 jobs:
-  # Four graphs of each region: base, base again and patch from the unmodified extract, and split from
+  # Four graphs of each state: base, base again and patch from the unmodified extract, and split from
   # an extract in which each shared relation is replaced by one relation per mode, built with base.
   states:
     runs-on: ubuntu-24.04-arm

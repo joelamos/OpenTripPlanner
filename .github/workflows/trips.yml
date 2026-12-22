@@ -13,8 +13,9 @@ jobs:
       matrix:
         # control: a box without shared cycling relations
         include:
-          - { name: utah, region: north-america/us/utah, control: '-112.40,40.48,-112.24,40.60' }
-          - { name: new-hampshire, region: north-america/us/new-hampshire, control: '-71.55,42.70,-71.35,43.05' }
+          - { name: utah, region: north-america/us/utah, heap: 6g, control: '-112.40,40.48,-112.24,40.60' }
+          - { name: new-hampshire, region: north-america/us/new-hampshire, heap: 6g, control: '-71.55,42.70,-71.35,43.05' }
+          - { name: austria, region: europe/austria, heap: 12g, control: '16.30,48.15,16.45,48.25' }
     env:
       name: ${{ matrix.name }}
     steps:
@@ -26,7 +27,7 @@ jobs:
       - run: |
           mkdir -p out
           python scripts/trails.py data/*.pbf "out/trails-$name.json"
-          for v in base patch; do bash scripts/build_graph.sh jars/$v.jar data/*.pbf graph-$v 6g "$name-$v" | grep -h wall_s; done
+          for v in base patch; do bash scripts/build_graph.sh jars/$v.jar data/*.pbf graph-$v ${{ matrix.heap }} "$name-$v" | grep -h wall_s; done
       - name: Trips
         env:
           CONTROL: ${{ matrix.control }}

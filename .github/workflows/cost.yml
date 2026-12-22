@@ -1,0 +1,40 @@
+name: Cost of the graph build
+on:
+  push:
+    branches: [multi-value-routes-evidence]
+    paths: [.github/workflows/cost.yml, commits.env]
+permissions: {}
+jobs:
+  # Both versions build the same graph in alternating order, on two runners per country. These are the
+  # largest countries tried that fit in the memory of a runner without swapping.
+  cost:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2]
+        name: [netherlands, austria]
+    env:
+      NAME: ${{ matrix.name }}
+      RUNNER_NUMBER: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/jars
+      - uses: ./.github/actions/extract
+        with:
+          region: europe/${{ matrix.name }}
+      - run: |
+          mkdir -p out
+          bash scripts/pairs.sh data/*.pbf 12g 3 "out/cost-$NAME-$RUNNER_NUMBER.jsonl"
+          python scripts/summarize_costs.py out/cost-*.jsonl
+      - name: Only the check of every relation
+        run: |
+          for v in base patch patch base; do
+            java -Xmx12g -cp jars/$v.jar scripts/RouteParsing.java data/*.pbf | tail -1 | sed "s/^/$v: /" | tee -a "out/parsing-$NAME-$RUNNER_NUMBER.txt"
+          done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cost-${{ matrix.name }}-${{ matrix.runner }}
+          path: out
