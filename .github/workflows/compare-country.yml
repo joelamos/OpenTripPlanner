@@ -1,0 +1,86 @@
+# Compare every edge of a country that is too large to build the graphs in one job.
+on:
+  workflow_call:
+    inputs:
+      region: { type: string, required: true }
+      name: { type: string, required: true }
+      mapper: { type: string, required: true }
+      heap: { type: string, required: true }
+      swap: { type: string, required: true }
+permissions: {}
+env:
+  REGION: ${{ inputs.region }}
+  NAME: ${{ inputs.name }}
+  MAPPER: ${{ inputs.mapper }}
+  HEAP: ${{ inputs.heap }}
+  SWAP: ${{ inputs.swap }}
+jobs:
+  # The first build shows whether the country fits at all.
+  base:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    steps: &build
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/jars
+      - uses: ./.github/actions/extract
+        with:
+          region: ${{ inputs.region }}
+      - name: Add swap
+        run: |
+          sudo fallocate -l "$SWAP" /swap && sudo chmod 600 /swap && sudo mkswap /swap > /dev/null && sudo swapon /swap
+          free -g; df -h .
+      - name: Build
+        env:
+          RUN: ${{ matrix.run || 'base' }}
+        run: |
+          extract=$(ls data/*.pbf) jar=jars/base.jar
+          mkdir -p out
+          if [ "$RUN" = patch ]; then jar=jars/patch.jar; fi
+          if [ "$RUN" = base ]; then python scripts/trails.py "$extract" "out/trails-$NAME.json"; fi
+          if [ "$RUN" = split ]; then
+            python scripts/split_relations.py "$extract" split.osm.pbf
+            rm -rf data; extract=split.osm.pbf
+          fi
+          (while sleep 120; do tail -n 1 graph/build.log | cut -c1-160; free -m | awk '/Mem|Swap/{printf "%s used %s MiB  ", $1, $3} END{print ""}'; done) &
+          bash scripts/build_graph.sh $jar "$extract" graph "$HEAP" "$NAME-$RUN" "$MAPPER"
+          rm -rf data split.osm.pbf
+          cp graph/cost.jsonl "out/cost-$NAME-$RUN.jsonl"
+          java "-Xmx$HEAP" -cp $jar scripts/DumpEdges.java graph/graph.obj "out/$RUN.tsv.gz" | grep ^vertices
+      - if: always()
+        run: free -m; df -h .; sudo dmesg | grep -i "killed process" || true; tail -n 5 graph/gc.log graph/build.log || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: graph-${{ inputs.name }}-${{ matrix.run || 'base' }}
+          path: out
+          retention-days: 7
+          compression-level: 0
+  others:
+    needs: base
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [patch, split]
+    steps: *build
+  compare:
+    needs: others
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: graph-${{ inputs.name }}-*
+          merge-multiple: true
+          path: in
+      - run: |
+          mkdir out && cp in/*.jsonl in/trails-*.json out/
+          echo "== base -> patch"
+          python3 scripts/compare_edges.py in/base.tsv.gz in/patch.tsv.gz "in/trails-$NAME.json" "out/edges-$NAME.json"
+          echo "== split -> patch"
+          python3 scripts/compare_edges.py in/split.tsv.gz in/patch.tsv.gz "in/trails-$NAME.json" "out/edges-$NAME-split.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: edges-${{ inputs.name }}
+          path: out

@@ -1,106 +1,13 @@
-name: Every edge of the graph, Germany
+name: Every edge of the graph, countries
 on:
   push:
     branches: [multi-value-routes-evidence]
-    paths: [.github/workflows/edges.yml, commits.env]
+    paths: [.github/workflows/edges.yml, .github/workflows/compare-country.yml, commits.env]
 permissions: {}
 jobs:
-  # Fill the caches first, so that nothing is built or downloaded twice.
-  prepare:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        region: [europe/germany, europe/netherlands, europe/austria]
-    steps:
-      - uses: actions/checkout@v7
-      - if: matrix.region == 'europe/austria'
-        uses: ./.github/actions/jars
-      - uses: ./.github/actions/extract
-        with:
-          region: ${{ matrix.region }}
   germany:
-    needs: prepare
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 355
-    strategy:
-      fail-fast: false
-      matrix:
-        run: [base, again, patch, split]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/jars
-      - uses: ./.github/actions/extract
-        with:
-          region: europe/germany
-      - name: Add swap
-        run: |
-          sudo fallocate -l 48G /swap && sudo chmod 600 /swap && sudo mkswap /swap > /dev/null && sudo swapon /swap
-          free -g; df -h .
-      - name: Build
-        env:
-          RUN: ${{ matrix.run }}
-        run: |
-          extract=$(ls data/*.pbf) jar=jars/base.jar
-          mkdir -p out
-          if [ "$RUN" = patch ]; then jar=jars/patch.jar; fi
-          if [ "$RUN" = base ]; then python scripts/trails.py "$extract" out/trails-germany.json; fi
-          if [ "$RUN" = split ]; then
-            python scripts/split_relations.py "$extract" split.osm.pbf
-            rm -rf data; extract=split.osm.pbf
-          fi
-          (while sleep 120; do tail -n 1 graph/build.log | cut -c1-160; free -m | awk '/Mem|Swap/{printf "%s used %s MiB  ", $1, $3} END{print ""}'; done) &
-          bash scripts/build_graph.sh $jar "$extract" graph 31g "germany-$RUN" germany
-          rm -rf data split.osm.pbf
-          cp graph/cost.jsonl "out/cost-germany-$RUN.jsonl"
-          java -Xmx24g -cp $jar scripts/DumpEdges.java graph/graph.obj "out/germany-$RUN.tsv.gz" | grep ^vertices
-      - if: always()
-        run: free -m; df -h .; sudo dmesg | grep -i "killed process" || true; tail -5 graph/gc.log graph/build.log || true
-      - uses: actions/upload-artifact@v7
-        with:
-          name: germany-${{ matrix.run }}
-          path: out
-          retention-days: 7
-          compression-level: 0
-  germany-compare:
-    needs: germany
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: germany-*
-          merge-multiple: true
-          path: in
-      - run: |
-          mkdir out && cp in/*.jsonl out/
-          echo "== base -> base again"
-          python3 scripts/compare_edges.py in/germany-base.tsv.gz in/germany-again.tsv.gz in/trails-germany.json out/edges-germany-again.json
-          echo "== base -> patch"
-          python3 scripts/compare_edges.py in/germany-base.tsv.gz in/germany-patch.tsv.gz in/trails-germany.json out/edges-germany.json
-          echo "== split -> patch"
-          python3 scripts/compare_edges.py in/germany-split.tsv.gz in/germany-patch.tsv.gz in/trails-germany.json out/edges-germany-split.json
-      - uses: actions/upload-artifact@v7
-        with:
-          name: edges-germany
-          path: out
-  # Which country fits in the memory of a runner without swapping, for the timings?
-  size:
-    needs: prepare
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        region: [europe/netherlands, europe/austria]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/jars
-      - uses: ./.github/actions/extract
-        with:
-          region: ${{ matrix.region }}
-      - env:
-          REGION: ${{ matrix.region }}
-        run: bash scripts/build_graph.sh jars/base.jar data/*.pbf graph 12g "$(basename "$REGION")-base"
+    uses: ./.github/workflows/compare-country.yml
+    with: { region: europe/germany, name: germany, mapper: germany, heap: 31g, swap: 48G }
+  netherlands:
+    uses: ./.github/workflows/compare-country.yml
+    with: { region: europe/netherlands, name: netherlands, mapper: default, heap: 24g, swap: 24G }

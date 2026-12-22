@@ -32,7 +32,7 @@ for rid, r in trails.items():
         relations_of[wid].add(rid)
 
 
-def edges(path):
+def edges(path, graph):
     """The edges as (everything but the bicycle safety, bicycle safety), sorted."""
     command = (
         f"gzip -dc {shlex.quote(path)} | sed -E 's/\t(osm:node:[0-9]+):[0-9]+/\t\\1/g' | "
@@ -41,6 +41,8 @@ def edges(path):
     with subprocess.Popen(["bash", "-o", "pipefail", "-c", command], stdout=subprocess.PIPE) as p:
         for line in p.stdout:
             key, _, safety = line.rstrip(b"\n").rpartition(b"\t")
+            if safety and key.startswith(b"StreetEdge\t"):
+                lowest[graph] = min(lowest[graph], float(safety))
             yield key + b"\t", safety
     if p.returncode:
         sys.exit("sorting failed")
@@ -52,10 +54,12 @@ def of(key):
 
 
 total = 0
+# The search assumes that the rest of a trip is as safe as the safest edge of the whole graph.
+lowest = {"before": 9e9, "after": 9e9}
 only = {"before": [], "after": []}
 changed, elsewhere = [], []
 seen = set()
-a, b = edges(before), edges(after)
+a, b = edges(before, "before"), edges(after, "after")
 x, y = next(a, None), next(b, None)
 while x or y:
     total += 1
@@ -104,7 +108,7 @@ def why(w):
         return "the way is also in an ordinary route=bicycle relation"
     if any(w["tags"].get(k) == "yes" for k in ("bicycle_road", "cyclestreet")):
         return "bicycle road, which has the same bonus"
-    return "unexplained"
+    return "no reason found"
 
 
 report = {
@@ -114,6 +118,7 @@ report = {
     "edges with another bicycle safety, on a member way of a shared relation": len(changed),
     "edges with another bicycle safety, elsewhere": len(elsewhere),
     "bicycle safety after / before": dict(collections.Counter(f"{v / u:.3f}" for _, _, u, v in changed).most_common()),
+    "lowest bicycle safety of a street edge": lowest,
     "member ways in the graph": len(seen),
     "member ways that changed": len(changed_ways),
     "member ways that did not change": dict(collections.Counter(why(ways[w]) for w in seen - changed_ways)),
@@ -124,7 +129,7 @@ for example in (only["before"][:3], only["after"][:3], elsewhere[:3]):
     for e in example:
         print("  ", e)
 if len(sys.argv) > 4:
-    report["unexplained"] = sorted(w for w in seen - changed_ways if why(ways[w]) == "unexplained")
+    report["no reason found for"] = sorted(w for w in seen - changed_ways if why(ways[w]) == "no reason found")
     report["bicycle safety values"] = dict(collections.Counter(f"{u} -> {v}" for _, _, u, v in changed).most_common())
     report["kilometres of edges changed per relation, both directions"] = {
         f"{r} {trails[r]['name']} ({trails[r]['route']}, {trails[r]['network'] or 'no network'})": round(m / 1000, 1)
