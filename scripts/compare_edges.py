@@ -6,8 +6,9 @@ The comparison does not depend on the order of the edges. If a turn restriction 
 OpenTripPlanner splits its vertex and labels the parts osm:node:<id>:<running number>. The running
 number is left out, because it is only a counter.
 
-An edge that differs is matched to the member ways of the shared cycling relations in trails.json. It
-belongs to a way if both of its end nodes do. Prints which properties differ, how, and where.
+An edge that differs is matched to the member ways of the shared cycling relations in trails.json. It is
+counted as part of a way if both of its end nodes are, which can also be true for a parallel edge. Prints
+which properties differ, how, and where. DumpWays and compare_ways.py tell exactly which ways differ.
 
 Two builds with the same version and extract are not completely equal either: which edges across an
 open area are kept, and which of several overlapping areas gives them their name, permissions and
@@ -43,9 +44,8 @@ def edges(path, graph):
     with subprocess.Popen(["bash", "-o", "pipefail", "-c", command], stdout=subprocess.PIPE) as p:
         for line in p.stdout:
             key, _, safety = line.rstrip(b"\n").rpartition(b"\t")
-            if safety and key.startswith(b"StreetEdge\t"):
-                lowest[graph] = min(lowest[graph], float(safety))
-            elif key.startswith(b"AreaEdge\t"):
+            total[graph] += 1
+            if key.startswith(b"AreaEdge\t"):
                 _, start, end, _, geometry, _ = key.split(b"\t", 5)
                 areas[graph].setdefault((start, end, geometry), []).append(safety)
             yield key + b"\t", safety
@@ -58,9 +58,7 @@ def of(key):
     return fields, members.get(fields[1], set()) & members.get(fields[2], set())
 
 
-total = 0
-# The search assumes that the rest of a trip is as safe as the safest edge of the whole graph.
-lowest = {"before": 9e9, "after": 9e9}
+total = collections.Counter()
 areas = {"before": {}, "after": {}}
 only = {"before": [], "after": []}
 changed, elsewhere = [], []
@@ -68,7 +66,6 @@ seen = set()
 a, b = edges(before, "before"), edges(after, "after")
 x, y = next(a, None), next(b, None)
 while x or y:
-    total += 1
     if y is None or (x and x[0] < y[0]):
         only["before"].append(x)
         x = next(a, None)
@@ -119,17 +116,17 @@ def why(w):
 
 
 report = {
-    "edges": total,
-    "edges in only one of the graphs": {k: len(v) for k, v in only.items()},
+    "edges": dict(total),
+    "edges without an equal one in the other graph": {k: len(v) for k, v in only.items()},
     "what differs in those": describe_unmatched(),
-    "edges with another bicycle safety, on a member way of a shared relation": len(changed),
-    "edges with another bicycle safety, elsewhere, not across an area": len(elsewhere),
-    "edges across an area": len(areas["before"].keys() & areas["after"].keys()),
-    "edges across an area with another bicycle safety, whatever else differs": sum(
-        sorted(v) != sorted(areas["after"].get(k, v)) for k, v in areas["before"].items()
+    "equal edges with another bicycle safety, between nodes of a member way": len(changed),
+    "equal edges with another bicycle safety, elsewhere, not across an area": len(elsewhere),
+    "places with an edge across an area in both graphs": len(areas["before"].keys() & areas["after"].keys()),
+    "places with an edge across an area in only one graph": len(areas["before"].keys() ^ areas["after"].keys()),
+    "places with an edge across an area and another bicycle safety, whatever else differs": sum(
+        sorted(areas["before"][k]) != sorted(areas["after"][k]) for k in areas["before"].keys() & areas["after"].keys()
     ),
     "bicycle safety after / before": dict(collections.Counter(f"{v / u:.3f}" for _, _, u, v in changed).most_common()),
-    "lowest bicycle safety of a street edge": lowest,
     "member ways in the graph": len(seen),
     "member ways that changed": len(changed_ways),
 }

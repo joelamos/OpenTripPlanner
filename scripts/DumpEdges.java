@@ -19,7 +19,8 @@ import org.opentripplanner.street.model.edge.StreetEdge;
 class DumpEdges {
 
   public static void main(String[] args) throws Exception {
-    var graph = SerializedGraphObject.load(new File(args[0])).graph;
+    var saved = SerializedGraphObject.load(new File(args[0]));
+    var graph = saved.graph;
     long edges = 0;
     try (
       var out = new BufferedWriter(
@@ -48,6 +49,9 @@ class DumpEdges {
         out.write("\n");
       }
     }
-    System.out.println("vertices " + graph.countVertices() + " edges " + edges);
+    System.out.println(
+      "vertices " + graph.countVertices() + " edges " + edges +
+        ", best bicycle safety for the search " + saved.streetRepository.streetModelDetails().bestBikeSafety()
+    );
   }
 }
