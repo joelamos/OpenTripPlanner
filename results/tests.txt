@@ -1,4 +1,4 @@
-Test suite of the patch version, run 51066442144: tests.yml
+Test suite of the last commit, ce003cf4ee, run 51217919636: tests.yml
 module: test classes, tests, failures, errors, skipped
 application: 1079, 7174, 0, 0, 17
 astar: 6, 27, 0, 0, 0
@@ -13,6 +13,11 @@ transit/transfer: 23, 258, 0, 0, 0
 test/integration: 1, 12, 0, 0, 0
 Prettier check and Checkstyle: passed for all modules
 
-New tests with the unmodified main code, run 51066442130: regression.yml
+Tests of the last commit with other main code, run 51217919622: regression.yml
 base: 35 tests, 23 failed
-patch: 35 tests, 0 failed
+last commit: 35 tests, 0 failed
+last commit, but only the first network of a list is applied: 35 tests, 1 failed (sharedBicycleRouteRelation)
+
+Compiled classes of patch and of the last commit, same run
+85001 and 85001 classes, 0 only in one jar
+org/opentripplanner/osm/model/OsmRelation.class same instructions, other line numbers

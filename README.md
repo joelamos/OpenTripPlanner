@@ -4,8 +4,11 @@ This branch holds the scripts, workflows, raw results and maps behind the pull r
 branch `multi-value-routes`. It is not part of the change and is never meant to be merged.
 
 [`commits.env`](commits.env) names the two compared versions. **base** is the upstream commit the change
-is based on, **patch** is the change itself. Everything ran on GitHub's `ubuntu-24.04-arm` runners
-(4 cores, 16 GB of memory). The map data are the Geofabrik extracts of 2026-12-21.
+is based on, **patch** is the change itself. The pull request has one more commit after **patch**,
+[`ce003cf4ee`](https://github.com/joelamos/OpenTripPlanner/commit/ce003cf4ee6a7fc035ec15e962e5bfd7a8af4acb),
+which only changes comments and tests. OpenTripPlanner's compiled code is the same, so the comparisons
+below also hold for it. Everything ran on GitHub's `ubuntu-24.04-arm` runners (4 cores, 16 GB of memory).
+The map data are the Geofabrik extracts of 2026-12-21.
 
 A **shared relation** below is a cycling route relation with a list in `route` or `network`, like
 `route=bicycle;foot`. One relation in Germany has a list only in `network`: `route=bicycle` with
@@ -188,11 +191,15 @@ Raw results: [`results/cost`](results/cost).
 
 ## Tests
 
-[`tests.yml`](.github/workflows/tests.yml) runs the complete test suite on the change, including the
-integration tests, the formatting check and Checkstyle: 10,392 tests, no failures, 20 skipped.
+[`tests.yml`](.github/workflows/tests.yml) runs the complete test suite on the last commit of the
+pull request, including the integration tests, the formatting check and Checkstyle: 10,392 tests, no
+failures, 20 skipped.
 [`regression.yml`](.github/workflows/regression.yml) runs the new and the extended test class against the
 unmodified code: 23 of 35 tests fail there, and all pass with the change. 17 of the 23 fail because the
-method `bicycleNetworks()` doesn't exist there. Numbers per module: [`results/tests.txt`](results/tests.txt).
+method `bicycleNetworks()` doesn't exist there. If only the first network of a list is applied to the ways,
+the test for shared relations in `OsmDatabaseTest` fails. The workflow also compares the compiled classes of
+**patch** and the last commit ([`compare_classes.py`](scripts/compare_classes.py)): only `OsmRelation`
+differs, and only in its line numbers. Numbers per module: [`results/tests.txt`](results/tests.txt).
 
 ## Not tested
 
