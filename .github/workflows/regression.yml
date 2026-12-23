@@ -5,8 +5,8 @@ on:
     paths: [.github/workflows/regression.yml, commits.env]
 permissions: {}
 env:
-  # The last commit of the pull request. After HEAD in commits.env, it only changes comments and tests.
-  FINAL: ce003cf4ee6a7fc035ec15e962e5bfd7a8af4acb
+  # The commit of the pull request: the measured change after a rebase, with other comments and tests.
+  FINAL: 89764f57964071f9216df032e68372a07a674138
 jobs:
   # The test classes are compiled with the change, then run against the unmodified code, against the
   # change, and against the change with a mistake: only the first network of a list is applied.
@@ -16,15 +16,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/jars
-      - name: Build the last commit
+      - name: Build the commit of the pull request
         run: |
           git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY.git" otp
           git -C otp checkout -q "$FINAL"
           (cd otp && mvn -q -B install -DskipTests -Dplugin.frontend.skip=true -P prettierSkip,checkstyleSkip)
           cp otp/otp-shaded/target/otp-shaded-*-SNAPSHOT.jar jars/final.jar
-      - name: The last commit only changes comments and tests
+      - name: The classes that read route relations are the same as in the measured version
         if: always()
-        run: python3 scripts/compare_classes.py jars/patch.jar jars/final.jar
+        run: python3 scripts/compare_classes.py jars/patch.jar jars/final.jar org/opentripplanner/osm/ org/opentripplanner/graph_builder/
       - name: Run the tests
         if: always()
         run: |

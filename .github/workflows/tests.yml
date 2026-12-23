@@ -5,8 +5,8 @@ on:
     paths: [.github/workflows/tests.yml, commits.env]
 permissions: {}
 env:
-  # The last commit of the pull request. After HEAD in commits.env, it only changes comments and tests.
-  FINAL: ce003cf4ee6a7fc035ec15e962e5bfd7a8af4acb
+  # The commit of the pull request: the measured change after a rebase, with other comments and tests.
+  FINAL: 89764f57964071f9216df032e68372a07a674138
   MAVEN_ARGS: --no-transfer-progress
 jobs:
   suite:

@@ -1,17 +1,18 @@
-"""Compare the classes of two shaded jars: compare_classes.py <a.jar> <b.jar>
+"""Compare the classes of two shaded jars: compare_classes.py <a.jar> <b.jar> <package/>...
 
-Lists the classes whose files differ, and whether their instructions (javap -p -c, which leaves out
+Lists the classes in these packages whose files differ, and whether their instructions (javap -p -c, which leaves out
 line numbers) differ, too. Exits with 1 if any do.
 """
 import subprocess
 import sys
 import zipfile
 
-a, b = sys.argv[1:]
+a, b, *packages = sys.argv[1:]
 
 
 def classes(jar):
-    return {i.filename: i.CRC for i in zipfile.ZipFile(jar).infolist() if i.filename.endswith(".class")}
+    return {i.filename: i.CRC for i in zipfile.ZipFile(jar).infolist()
+            if i.filename.endswith(".class") and i.filename.startswith(tuple(packages))}
 
 
 def code(jar, name):
