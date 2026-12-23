@@ -57,14 +57,17 @@ public class OsmRelation extends OsmEntity {
   }
 
   /**
-   * The networks this bicycle route belongs to. A route without a network is treated like a local
-   * one, {@code lcn}.
+   * The networks this bicycle route belongs to, never empty. A route without a network is treated
+   * like a local one, {@code lcn}.
    * <p>
-   * A route that is shared with other modes may list their networks too, for example
-   * {@code network=rcn;rwn}. Only the cycling networks of such a list are returned.
+   * A route can have several networks, also those of other modes that share it, for example
+   * {@code network=rcn;rwn}. Only the cycling networks are returned, or {@code lcn} if there are
+   * none.
+   * <p>
+   * If a route is just for bicycles, its single network is returned unchanged, even if it isn't a
+   * cycling network, so that values like {@code lcn-old} don't count as {@code lcn}.
    */
   public Set<String> bicycleNetworks() {
-    // the only network of a route that is just for bicycles is used as it is
     if (isTag("route", "bicycle") && !isList("network")) {
       return Set.of(getTagOpt("network").orElse("lcn"));
     }

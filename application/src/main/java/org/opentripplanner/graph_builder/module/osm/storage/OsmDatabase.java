@@ -643,7 +643,7 @@ public class OsmDatabase {
   }
 
   /**
-   * Handle route=road and route=bicycle relations.
+   * Add the networks of bicycle routes to their ways. Other routes are ignored.
    */
   private void processRoute(OsmRelation relation) {
     if (relation.isBicycleRoute()) {

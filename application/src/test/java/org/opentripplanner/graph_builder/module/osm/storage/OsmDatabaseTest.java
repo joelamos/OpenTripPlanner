@@ -42,15 +42,19 @@ public class OsmDatabaseTest {
   }
 
   /**
-   * A route relation that is shared by several modes must have the same effect on its ways as a
-   * separate relation for each mode.
+   * A route relation that is shared by several modes and networks must have the same effect on its
+   * ways as a separate relation for each of them.
    */
   @Test
   void sharedBicycleRouteRelation() {
-    var shared = wayInRoutes(route(1, "bicycle;foot", "rcn;rwn"));
-    var separate = wayInRoutes(route(1, "bicycle", "rcn"), route(2, "foot", "rwn"));
+    var shared = wayInRoutes(route(1, "bicycle;foot", "ncn;lcn;rwn"));
+    var separate = wayInRoutes(
+      route(1, "bicycle", "ncn"),
+      route(2, "bicycle", "lcn"),
+      route(3, "foot", "rwn")
+    );
 
-    assertEquals(Map.of("highway", "path", "rcn", "yes"), separate.getTags());
+    assertEquals(Map.of("highway", "path", "ncn", "yes", "lcn", "yes"), separate.getTags());
     assertEquals(separate.getTags(), shared.getTags());
   }
 
@@ -59,7 +63,7 @@ public class OsmDatabaseTest {
    */
   @Test
   void unknownNetworkInListIsNotAddedToWay() {
-    var way = wayInRoutes(route(1, "bicycle", "oneway;oneway"));
+    var way = wayInRoutes(route(1, "bicycle;foot", "rwn;unknown"));
 
     assertEquals(Map.of("highway", "path", "lcn", "yes"), way.getTags());
   }
