@@ -4,22 +4,38 @@ on:
     branches: [multi-value-routes-evidence]
     paths: [.github/workflows/regression.yml, commits.env]
 permissions: {}
+env:
+  # The last commit of the pull request. After HEAD in commits.env, it only changes comments and tests.
+  FINAL: ce003cf4ee6a7fc035ec15e962e5bfd7a8af4acb
 jobs:
-  # The test classes are compiled with the change, then run against both versions.
+  # The test classes are compiled with the change, then run against the unmodified code, against the
+  # change, and against the change with a mistake: only the first network of a list is applied.
   without-the-fix:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/jars
-      - run: |
-          . ./commits.env
+      - name: Build the last commit
+        run: |
           git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY.git" otp
-          git -C otp checkout -q "$HEAD"
+          git -C otp checkout -q "$FINAL"
           (cd otp && mvn -q -B install -DskipTests -Dplugin.frontend.skip=true -P prettierSkip,checkstyleSkip)
+          cp otp/otp-shaded/target/otp-shaded-*-SNAPSHOT.jar jars/final.jar
+      - name: The last commit only changes comments and tests
+        if: always()
+        run: python3 scripts/compare_classes.py jars/patch.jar jars/final.jar
+      - name: Run the tests
+        if: always()
+        run: |
+          db=org/opentripplanner/graph_builder/module/osm/storage/OsmDatabase.java
+          mkdir -p src first
+          sed 's/setNetworkForAllMembers(relation, network);/& break;/' "otp/application/src/main/java/$db" > src/OsmDatabase.java
+          diff "otp/application/src/main/java/$db" src/OsmDatabase.java || true
+          javac -proc:none -nowarn -cp jars/final.jar -d first src/OsmDatabase.java
           curl -fsSLO https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/6.1.3/junit-platform-console-standalone-6.1.3.jar
           truth=$(find ~/.m2 -name 'truth-1*.jar' | head -1)
-          for v in base patch; do
+          for v in jars/base.jar jars/final.jar first:jars/final.jar; do
             echo "== $v"
-            bash scripts/tests_without_fix.sh jars/$v.jar otp/application/target/test-classes "$truth" junit-platform-console-standalone-6.1.3.jar
+            bash scripts/tests_without_fix.sh "$v" otp/application/target/test-classes "$truth" junit-platform-console-standalone-6.1.3.jar
           done

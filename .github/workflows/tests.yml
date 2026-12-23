@@ -5,6 +5,8 @@ on:
     paths: [.github/workflows/tests.yml, commits.env]
 permissions: {}
 env:
+  # The last commit of the pull request. After HEAD in commits.env, it only changes comments and tests.
+  FINAL: ce003cf4ee6a7fc035ec15e962e5bfd7a8af4acb
   MAVEN_ARGS: --no-transfer-progress
 jobs:
   suite:
@@ -34,9 +36,8 @@ jobs:
         with:
           node-version: 24
       - run: |
-          . ./commits.env
           git clone -q --filter=blob:none "https://github.com/$GITHUB_REPOSITORY.git" otp
-          git -C otp checkout -q "$HEAD"
+          git -C otp checkout -q "$FINAL"
       - name: Format and Checkstyle, all modules
         if: matrix.part == 'other-modules'
         working-directory: otp
